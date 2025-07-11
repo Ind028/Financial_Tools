@@ -97,27 +97,24 @@ const FAQS = [
 ];
 
 // Components
-const Header = () => (
-  <header className="bg-gradient-to-r from-green-700 to-teal-700 text-white pt-28 pb-16 px-4 md:px-8 lg:px-16 relative overflow-hidden">
-    <div className="absolute top-0 left-0 w-full h-full opacity-10">
-      <div className="absolute top-20 left-10 w-32 h-32 bg-white rounded-full"></div>
-      <div className="absolute bottom-10 right-20 w-40 h-40 bg-white rounded-full"></div>
-      <div className="absolute top-1/2 right-1/4 w-24 h-24 bg-white rounded-full"></div>
-    </div>
-    
-    <div className="max-w-7xl mx-auto text-center relative z-10">
-      <div className="flex justify-center mb-4">
-        <Mailbox className="w-12 h-12 text-white" />
+const Header = () =>(
+    <header className="bg-gradient-to-r from-teal-700 via-blue-700 to-teal-600 text-white pt-28 pb-16 px-4 md:px-8 lg:px-16 relative overflow-hidden">
+      <div className="absolute top-0 left-0 w-full h-full opacity-10">
+        <div className="absolute top-20 left-10 w-32 h-32 bg-white rounded-full"></div>
+        <div className="absolute bottom-10 right-20 w-40 h-40 bg-white rounded-full"></div>
+        <div className="absolute top-1/2 right-1/4 w-24 h-24 bg-white rounded-full"></div>
       </div>
-      <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold mb-4 leading-tight">
+      
+      <div className="max-w-7xl mx-auto text-center relative z-10">
+        <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold mb-4 leading-tight">
         Post Office Savings Account
-      </h1>
-      <p className="text-lg md:text-xl text-green-100 max-w-3xl mx-auto">
+        </h1>
+        <p className="text-lg md:text-xl text-teal-100 max-w-3xl mx-auto">
         No lock-in savings with 4.0% interest and complete liquidity
-      </p>
-    </div>
-  </header>
-);
+        </p>
+      </div>
+    </header>
+  ); 
 
 const HighlightsSection = () => (
   <div className="bg-white p-6 md:p-8 rounded-xl shadow-lg mb-12">

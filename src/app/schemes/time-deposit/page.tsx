@@ -98,25 +98,22 @@ const FAQS = [
 
 // Components
 const Header = () => (
-  <header className="bg-gradient-to-r from-blue-800 to-indigo-800 text-white pt-28 pb-16 px-4 md:px-8 lg:px-16 relative overflow-hidden">
-    <div className="absolute top-0 left-0 w-full h-full opacity-10">
-      <div className="absolute top-20 left-10 w-32 h-32 bg-white rounded-full"></div>
-      <div className="absolute bottom-10 right-20 w-40 h-40 bg-white rounded-full"></div>
-    </div>
-    
-    <div className="max-w-7xl mx-auto text-center relative z-10">
-      <div className="flex justify-center mb-4">
-        <Clock className="w-12 h-12 text-white" />
+    <header className="bg-gradient-to-r from-teal-700 via-blue-700 to-teal-600 text-white pt-28 pb-16 px-4 md:px-8 lg:px-16 relative overflow-hidden">
+      <div className="absolute top-0 left-0 w-full h-full opacity-10">
+        <div className="absolute top-20 left-10 w-32 h-32 bg-white rounded-full"></div>
+        <div className="absolute bottom-10 right-20 w-40 h-40 bg-white rounded-full"></div>
+        <div className="absolute top-1/2 right-1/4 w-24 h-24 bg-white rounded-full"></div>
       </div>
-      <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold mb-4 leading-tight">
-        Time Deposit (TD) Guide
-      </h1>
-      <p className="text-lg md:text-xl text-blue-100 max-w-3xl mx-auto">
-        Secure fixed returns with flexible tenure options from leading banks
-      </p>
-    </div>
-  </header>
-);
+      
+      <div className="max-w-7xl mx-auto text-center relative z-10">
+        <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold mb-4 leading-tight">
+          Time Deposit (TD) Guide         </h1>
+        <p className="text-lg md:text-xl text-teal-100 max-w-3xl mx-auto">
+        No lock-in savings with 4.0% interest and complete liquidity
+        </p>
+      </div>
+    </header>
+  );
 
 const InterestRatesTable = () => {
   const [selectedCategory, setSelectedCategory] = useState('topBanks');
@@ -144,7 +141,7 @@ const InterestRatesTable = () => {
               onClick={() => setSelectedCategory(id)}
               className={`flex items-center px-4 py-2 rounded-full transition-all duration-200 ${
                 selectedCategory === id 
-                  ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md' 
+                  ? 'bg-gradient-to-r from-blue-600 to-teal-600 text-white shadow-md' 
                   : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
               }`}
             >
@@ -161,7 +158,7 @@ const InterestRatesTable = () => {
             placeholder="Search banks..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
           />
         </div>
       </div>
@@ -248,7 +245,7 @@ const BenefitsSection = () => (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
       {BENEFITS.map((benefit, index) => (
         <div key={index} className="border border-gray-200 rounded-lg p-6">
-          <div className="w-12 h-12 bg-gradient-to-br from-blue-100 to-indigo-100 rounded-full flex items-center justify-center mb-4">
+          <div className="w-12 h-12 bg-gradient-to-br from-blue-100 to-teal-100 rounded-full flex items-center justify-center mb-4">
             <benefit.icon className="w-6 h-6 text-blue-600" />
           </div>
           <h3 className="text-lg font-semibold text-gray-800 mb-2">{benefit.title}</h3>

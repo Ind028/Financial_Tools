@@ -79,26 +79,22 @@ const FAQS = [
 
 // Components
 const Header = () => (
-  <header className="bg-gradient-to-r from-purple-800 to-indigo-800 text-white pt-28 pb-16 px-4 md:px-8 lg:px-16 relative overflow-hidden">
-    <div className="absolute top-0 left-0 w-full h-full opacity-10">
-      <div className="absolute top-20 left-10 w-32 h-32 bg-white rounded-full"></div>
-      <div className="absolute bottom-10 right-20 w-40 h-40 bg-white rounded-full"></div>
-    </div>
-    
-    <div className="max-w-7xl mx-auto text-center relative z-10">
-      <div className="flex justify-center mb-4">
-        <Banknote className="w-12 h-12 text-white" />
+    <header className="bg-gradient-to-r from-teal-700 via-blue-700 to-teal-600 text-white pt-28 pb-16 px-4 md:px-8 lg:px-16 relative overflow-hidden">
+      <div className="absolute top-0 left-0 w-full h-full opacity-10">
+        <div className="absolute top-20 left-10 w-32 h-32 bg-white rounded-full"></div>
+        <div className="absolute bottom-10 right-20 w-40 h-40 bg-white rounded-full"></div>
+        <div className="absolute top-1/2 right-1/4 w-24 h-24 bg-white rounded-full"></div>
       </div>
-      <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold mb-4 leading-tight">
-        Post Office Monthly Income Scheme (MIS)
-      </h1>
-      <p className="text-lg md:text-xl text-purple-100 max-w-3xl mx-auto">
-        Guaranteed monthly income with 7.4% interest and government security
-      </p>
-    </div>
-  </header>
-);
-
+      
+      <div className="max-w-7xl mx-auto text-center relative z-10">
+        <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold mb-4 leading-tight">
+Monthly Income Scheme        </h1>
+        <p className="text-lg md:text-xl text-teal-100 max-w-3xl mx-auto">
+        No lock-in savings with 4.0% interest and complete liquidity
+        </p>
+      </div>
+    </header>
+  );
 const HighlightsSection = () => (
   <div className="bg-white p-6 md:p-8 rounded-xl shadow-lg mb-12">
     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -111,7 +107,7 @@ const HighlightsSection = () => (
         <p className="text-gray-600 mt-1">per annum, paid monthly</p>
       </div>
       
-      <div className="bg-indigo-50 p-6 rounded-lg border border-indigo-100">
+      <div className="bg-green-50 p-6 rounded-lg border border-indigo-100">
         <div className="flex items-center mb-3">
           <Wallet className="w-6 h-6 text-indigo-600 mr-2" />
           <h3 className="text-xl font-bold text-gray-800">Investment Range</h3>

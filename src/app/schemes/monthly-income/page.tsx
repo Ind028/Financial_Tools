@@ -88,7 +88,7 @@ const Header = () => (
       
       <div className="max-w-7xl mx-auto text-center relative z-10">
         <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold mb-4 leading-tight">
-Monthly Income Scheme        </h1>
+          Monthly Income Scheme           </h1>
         <p className="text-lg md:text-xl text-teal-100 max-w-3xl mx-auto">
         No lock-in savings with 4.0% interest and complete liquidity
         </p>

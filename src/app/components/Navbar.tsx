@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Calculator as CalculatorIcon, Home, FileText, CreditCard } from "lucide-react";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -15,7 +15,8 @@ export default function Navbar() {
 
   const navLinks = [
     { href: "/", label: "Calculators", icon: <CalculatorIcon className="h-4 w-4 mr-1" /> },
-    { href: "/calculators/credit-card-comparison", label: "Compare Cards", icon: <CreditCard className="h-4 w-4 mr-1" /> },
+    { href: "/calculators/credit-card-comparison", label: "Compare Credit Cards", icon: <CreditCard className="h-4 w-4 mr-1" /> },
+    { href: "/invest-comparison", label: "Compare Investments", icon: <CreditCard className="h-4 w-4 mr-1" /> },
     { href: "/calculators/privacy-policy", label: "Privacy Policy", icon: <FileText className="h-4 w-4 mr-1" /> },
   ];
 

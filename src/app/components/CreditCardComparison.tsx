@@ -239,7 +239,7 @@ export default function CreditCardComparison() {
         </div>
       </header>
 
-      <div className="max-w-7xl mx-auto p-4 md:p-6">
+      <div className="max-w-7xl mx-auto p-4 md:p-3">
         {/* Search Bar */}
         <div className="mb-6">
           <div className="relative">
@@ -260,31 +260,34 @@ export default function CreditCardComparison() {
         </div>
 
         {/* Search and Filter Section */}
-        <div className="mb-8 bg-white rounded-xl shadow-sm p-6">
+        <div className="mb-8 bg-gradient-to-br from-white to-gray-50 rounded-2xl shadow-md p-6 border border-gray-100">
+
           {/* Search Bar */}
 
 
           {/* Filter Dropdowns */}
           <div className="space-y-4">
             {/* Quick Filters */}
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-sm font-medium text-gray-700">Filters</span>
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-base font-bold text-gray-800 tracking-wide">Filters</h3>
               <button
                 onClick={clearAll}
-                className="text-sm font-medium text-teal-600 hover:text-teal-800"
+                className="text-sm font-semibold text-teal-600 hover:text-teal-700 hover:underline"
               >
                 CLEAR ALL
               </button>
             </div>
 
+
             {/* Card Categories Section */}
+            <div className="border-t border-gray-200 pt-4 mt-4"></div>
             <div className="flex flex-wrap gap-6 items-start">
               {/* Card Types Filter */}
               <div className="flex flex-col min-w-[200px]">
                 <Disclosure>
                   {({ open }) => (
                     <>
-                      <Disclosure.Button className="flex justify-between w-full text-left text-sm font-medium text-gray-700">
+                      <Disclosure.Button className="flex items-center justify-between w-full text-left text-sm font-semibold text-gray-700 py-1.5 px-2 bg-gray-100 hover:bg-gray-200 rounded-lg">
                         <span>CARD TYPES</span>
                         <ChevronDownIcon className={`${open ? 'transform rotate-180' : ''} h-5 w-5 text-gray-400`} />
                       </Disclosure.Button>
@@ -303,7 +306,7 @@ export default function CreditCardComparison() {
                                 name="category-filter"
                                 checked={filterCategory === filter.key}
                                 onChange={() => setFilterCategory(filter.key)}
-                                className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
+                                className="h-4 w-4 text-teal-600 focus:ring-2 focus:ring-teal-400 border-gray-300 rounded-sm"
                               />
                               <label htmlFor={`filter-${filter.key}`} className="ml-2 text-sm text-black">
                                 {filter.label}
@@ -322,7 +325,7 @@ export default function CreditCardComparison() {
                 <Disclosure>
                   {({ open }) => (
                     <>
-                      <Disclosure.Button className="flex justify-between w-full text-left text-sm font-medium text-gray-700">
+                      <Disclosure.Button className="flex items-center justify-between w-full text-left text-sm font-semibold text-gray-700 py-1.5 px-2 bg-gray-100 hover:bg-gray-200 rounded-lg">
                         <span>BANK/ISSUER</span>
                         <ChevronDownIcon className={`${open ? 'transform rotate-180' : ''} h-5 w-5 text-gray-400`} />
                       </Disclosure.Button>
@@ -335,9 +338,9 @@ export default function CreditCardComparison() {
                                 id={`issuer-${issuer}`}
                                 checked={filters.issuer === issuer}
                                 onChange={() => handleFilterChange("issuer", filters.issuer === issuer ? "" : issuer)}
-                                className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
+                                className="h-4 w-4 text-teal-600 focus:ring-2 focus:ring-teal-400 border-gray-300 rounded-sm"
                               />
-                              <label htmlFor={`issuer-${issuer}`} className="ml-3 text-sm text-gray-700">
+                              <label htmlFor={`issuer-${issuer}`} className="ml-2 text-sm text-gray-800">
                                 {issuer}
                               </label>
                             </div>
@@ -353,7 +356,7 @@ export default function CreditCardComparison() {
                 <Disclosure>
                   {({ open }) => (
                     <>
-                      <Disclosure.Button className="flex justify-between w-full text-left text-sm font-medium text-gray-700">
+                      <Disclosure.Button className="flex items-center justify-between w-full text-left text-sm font-semibold text-gray-700 py-1.5 px-2 bg-gray-100 hover:bg-gray-200 rounded-lg">
                         <span>CARD NETWORK</span>
                         <ChevronDownIcon className={`${open ? 'transform rotate-180' : ''} h-5 w-5 text-gray-400`} />
                       </Disclosure.Button>
@@ -366,9 +369,9 @@ export default function CreditCardComparison() {
                                 id={`network-${network}`}
                                 checked={filters.cardNetwork === network}
                                 onChange={(e) => handleFilterChange("cardNetwork", e.target.checked ? network : null)}
-                                className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
+                                className="h-4 w-4 text-teal-600 focus:ring-2 focus:ring-teal-400 border-gray-300 rounded-sm"
                               />
-                              <label htmlFor={`network-${network}`} className="ml-3 text-sm text-gray-700">
+                              <label htmlFor={`network-${network}`} className="ml-2 text-sm text-gray-800">
                                 {network}
                               </label>
                             </div>
@@ -385,7 +388,7 @@ export default function CreditCardComparison() {
                 <Disclosure>
                   {({ open }) => (
                     <>
-                      <Disclosure.Button className="flex justify-between w-full text-left text-sm font-medium text-gray-700">
+                      <Disclosure.Button className="flex items-center justify-between w-full text-left text-sm font-semibold text-gray-700 py-1.5 px-2 bg-gray-100 hover:bg-gray-200 rounded-lg">
                         <span>ANNUAL FEE</span>
                         <ChevronDownIcon className={`${open ? 'transform rotate-180' : ''} h-5 w-5 text-gray-400`} />
                       </Disclosure.Button>
@@ -404,9 +407,9 @@ export default function CreditCardComparison() {
                                 name="annual-fee"
                                 checked={filters.annualFee === option.value}
                                 onChange={() => handleFilterChange("annualFee", option.value)}
-                                className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
+                                className="h-4 w-4 text-teal-600 focus:ring-2 focus:ring-teal-400 border-gray-300 rounded-sm"
                               />
-                              <label htmlFor={`fee-${option.value}`} className="ml-3 text-sm text-gray-700">
+                              <label htmlFor={`fee-${option.value}`} className="ml-2 text-sm text-gray-800">
                                 {option.label}
                               </label>
                             </div>
@@ -423,7 +426,7 @@ export default function CreditCardComparison() {
                 <Disclosure>
                   {({ open }) => (
                     <>
-                      <Disclosure.Button className="flex justify-between w-full text-left text-sm font-medium text-gray-700">
+                      <Disclosure.Button className="flex items-center justify-between w-full text-left text-sm font-semibold text-gray-700 py-1.5 px-2 bg-gray-100 hover:bg-gray-200 rounded-lg">
                         <span>CASHBACK</span>
                         <ChevronDownIcon className={`${open ? 'transform rotate-180' : ''} h-5 w-5 text-gray-400`} />
                       </Disclosure.Button>
@@ -443,9 +446,9 @@ export default function CreditCardComparison() {
                                 name="cashback"
                                 checked={filters.cashback === option.value}
                                 onChange={() => handleFilterChange("cashback", option.value)}
-                                className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
+                                className="h-4 w-4 text-teal-600 focus:ring-2 focus:ring-teal-400 border-gray-300 rounded-sm"
                               />
-                              <label htmlFor={`cashback-${option.value}`} className="ml-3 text-sm text-gray-700">
+                              <label htmlFor={`cashback-${option.value}`} className="ml-2 text-sm text-gray-800">
                                 {option.label}
                               </label>
                             </div>
@@ -462,7 +465,7 @@ export default function CreditCardComparison() {
                 <Disclosure>
                   {({ open }) => (
                     <>
-                      <Disclosure.Button className="flex justify-between w-full text-left text-sm font-medium text-gray-700">
+                      <Disclosure.Button className="flex items-center justify-between w-full text-left text-sm font-semibold text-gray-700 py-1.5 px-2 bg-gray-100 hover:bg-gray-200 rounded-lg">
                         <span>AGE</span>
                         <ChevronDownIcon className={`${open ? 'transform rotate-180' : ''} h-5 w-5 text-gray-400`} />
                       </Disclosure.Button>
@@ -482,9 +485,9 @@ export default function CreditCardComparison() {
                                 name="age"
                                 checked={filters.age === option.value}
                                 onChange={() => handleFilterChange("age", option.value)}
-                                className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
+                                className="h-4 w-4 text-teal-600 focus:ring-2 focus:ring-teal-400 border-gray-300 rounded-sm"
                               />
-                              <label htmlFor={`age-${option.value}`} className="ml-3 text-sm text-gray-700">
+                              <label htmlFor={`age-${option.value}`} className="ml-2 text-sm text-gray-800">
                                 {option.label}
                               </label>
                             </div>
@@ -501,7 +504,7 @@ export default function CreditCardComparison() {
                 <Disclosure>
                   {({ open }) => (
                     <>
-                      <Disclosure.Button className="flex justify-between w-full text-left text-sm font-medium text-gray-700">
+                      <Disclosure.Button className="flex items-center justify-between w-full text-left text-sm font-semibold text-gray-700 py-1.5 px-2 bg-gray-100 hover:bg-gray-200 rounded-lg">
                         <span>ELIGIBILITY</span>
                         <ChevronDownIcon className={`${open ? 'transform rotate-180' : ''} h-5 w-5 text-gray-400`} />
                       </Disclosure.Button>
@@ -520,9 +523,9 @@ export default function CreditCardComparison() {
                                 name="eligibility"
                                 checked={filters.eligibility === option.value}
                                 onChange={() => handleFilterChange("eligibility", option.value)}
-                                className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
+                                className="h-4 w-4 text-teal-600 focus:ring-2 focus:ring-teal-400 border-gray-300 rounded-sm"
                               />
-                              <label htmlFor={`eligibility-${option.value}`} className="ml-3 text-sm text-gray-700">
+                              <label htmlFor={`eligibility-${option.value}`} className="ml-2 text-sm text-gray-800">
                                 {option.label}
                               </label>
                             </div>
@@ -542,129 +545,105 @@ export default function CreditCardComparison() {
           {filteredCards.map((card) => (
             <article
               key={card.id}
-              className={`bg-white border rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden transform hover:-translate-y-1 ${selectedIds.includes(card.id)
-                  ? "border-blue-500 ring-2 ring-blue-100 shadow-lg"
-                  : "border-gray-200"
+              className={`bg-white rounded-2xl border border-gray-200 shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden text-sm ${selectedIds.includes(card.id)
+                ? "ring-2 ring-blue-300"
+                : ""
                 }`}
             >
-              <div className="p-6 border-b border-gray-100">
+              {/* Header Image Section */}
+              <div className="relative w-full h-28 bg-gradient-to-r from-blue-50 to-purple-50 flex items-center justify-center">
+                <img
+                  src={card.image}
+                  alt={`${card.name} image`}
+                  className="h-20 object-contain"
+                />
+                <div className="absolute top-2 right-2 px-2 py-1 rounded-md bg-gradient-to-r from-blue-600 to-purple-600 text-white text-[10px] font-semibold shadow-sm">
+                  {card.issuer}
+                </div>
+              </div>
+
+              {/* Info Section */}
+              <div className="p-4 space-y-2 border-b border-gray-100">
                 {card.highlightFeature && (
-                  <div className="inline-block bg-gradient-to-r from-green-400 to-blue-500 text-white text-xs font-semibold px-3 py-1 rounded-full mb-3">
+                  <div className="inline-block bg-green-100 text-green-800 text-xs font-medium px-2 py-1 rounded-full">
                     {card.highlightFeature}
                   </div>
                 )}
 
-                <div className="h-24 mb-4 flex flex-col items-center justify-center">
-                  <img
-                    src={card.image}
-                    alt={`${card.name} image`}
-                    className="w-24 h-14 object-contain mb-2"
-                  />
-                  <div className="w-24 h-6 bg-gradient-to-r from-blue-600 to-purple-600 rounded-md flex items-center justify-center text-white text-[10px] font-bold shadow-md">
-                    {card.issuer}
-                  </div>
-                </div>
-
-
-                <h2 className="text-xl font-bold text-gray-800 mb-2 leading-tight">{card.name}</h2>
+                <h2 className="text-base font-semibold text-gray-800 leading-snug">{card.name}</h2>
 
                 {card.rating && (
-                  <div className="flex items-center gap-2 mb-3">
+                  <div className="flex items-center gap-2">
                     <div className="flex">{renderStars(card.rating)}</div>
-                    <span className="text-gray-700 text-sm font-medium">{card.rating}</span>
+                    <span className="text-gray-600 text-xs font-medium">{card.rating}</span>
                   </div>
                 )}
               </div>
 
-              <div className="p-6">
-                <div className="space-y-3">
-                  <div className="flex justify-between items-center">
-                    <span className="text-gray-600 font-medium">Annual Fee:</span>
-                    <span className="text-gray-800 font-bold text-lg">{card.annualFee}</span>
-                  </div>
-
-                  <div className="flex justify-between items-center">
-                    <span className="text-gray-600 font-medium">Credit Limit:</span>
-                    <span className="text-gray-800 font-semibold">{card.creditLimit}</span>
-                  </div>
-
-                  <div className="flex justify-between items-center">
-                    <span className="text-gray-600 font-medium">Rewards:</span>
-                    <span className="text-gray-800 text-sm">{card.rewards}</span>
-                  </div>
+              {/* Summary Info */}
+              <div className="px-4 py-3 space-y-2">
+                <div className="flex justify-between text-sm">
+                  <span className="text-gray-500">Annual Fee:</span>
+                  <span className="font-semibold text-gray-800">{card.annualFee}</span>
                 </div>
-
-                <div className="mt-4">
-                  <button
-                    onClick={() => toggleExpand(card.id)}
-                    className="text-blue-600 hover:text-blue-800 text-sm font-semibold flex items-center gap-1 transition-colors"
-                    aria-expanded={expandedCard === card.id}
-                    aria-controls={`card-details-${card.id}`}
-                  >
-                    {expandedCard === card.id ? "Hide Details" : "View Details"}
-                    <span className={`transform transition-transform ${expandedCard === card.id ? 'rotate-180' : ''}`}>
-                      ▼
-                    </span>
-                  </button>
-
-                  {expandedCard === card.id && (
-                    <div id={`card-details-${card.id}`} className="mt-4 space-y-3 border-t border-gray-100 pt-4">
-                      <div>
-                        <span className="text-gray-600 font-medium block mb-1">Processing Fee:</span>
-                        <span className="text-gray-800 text-sm">{card.processingFee}</span>
-                      </div>
-
-                      <div>
-                        <span className="text-gray-600 font-medium block mb-1">Interest Rate:</span>
-                        <span className="text-gray-800 text-sm">{card.interestRate}</span>
-                      </div>
-
-                      <div>
-                        <span className="text-gray-600 font-medium block mb-1">Eligibility:</span>
-                        <span className="text-gray-800 text-sm">{card.eligibility}</span>
-                      </div>
-
-                      <div>
-                        <span className="text-gray-600 font-medium block mb-1">Card Network:</span>
-                        <span className="text-gray-800 text-sm">{card.cardNetwork}</span>
-                      </div>
-
-                      <div>
-                        <span className="text-gray-600 font-medium block mb-1">Cashback:</span>
-                        <span className="text-gray-800 text-sm">{card.cashback || "N/A"}</span>
-                      </div>
-
-                      <div>
-                        <span className="text-gray-600 font-medium block mb-2">Key Benefits:</span>
-                        <div className="grid grid-cols-1 gap-1">
-                          {card.benefits.map((benefit, idx) => (
-                            <div key={idx} className="flex items-start gap-2">
-                              <span className="text-green-500 text-sm mt-0.5">✓</span>
-                              <span className="text-gray-800 text-sm">{benefit}</span>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  )}
+                <div className="flex justify-between text-sm">
+                  <span className="text-gray-500">Credit Limit:</span>
+                  <span className="font-semibold text-gray-800">{card.creditLimit}</span>
+                </div>
+                <div className="flex justify-between text-sm">
+                  <span className="text-gray-500">Rewards:</span>
+                  <span className="text-gray-700">{card.rewards}</span>
                 </div>
               </div>
 
-              <div className="p-6 pt-0">
+              {/* Expandable Details */}
+              <div className="px-4 pb-3">
+                <button
+                  onClick={() => toggleExpand(card.id)}
+                  className="text-blue-600 hover:text-blue-800 text-sm font-medium flex items-center gap-1"
+                  aria-expanded={expandedCard === card.id}
+                  aria-controls={`card-details-${card.id}`}
+                >
+                  {expandedCard === card.id ? "Hide Details" : "View Details"}
+                  <span className={`transform transition-transform ${expandedCard === card.id ? 'rotate-180' : ''}`}>▼</span>
+                </button>
+
+                {expandedCard === card.id && (
+                  <div id={`card-details-${card.id}`} className="mt-3 pt-3 space-y-2 border-t border-gray-100 text-sm text-gray-700">
+                    <div><strong>Processing Fee:</strong> {card.processingFee}</div>
+                    <div><strong>Interest Rate:</strong> {card.interestRate}</div>
+                    <div><strong>Eligibility:</strong> {card.eligibility}</div>
+                    <div><strong>Card Network:</strong> {card.cardNetwork}</div>
+                    <div><strong>Cashback:</strong> {card.cashback || "N/A"}</div>
+                    <div>
+                      <strong>Key Benefits:</strong>
+                      <ul className="mt-1 list-disc list-inside space-y-1">
+                        {card.benefits.map((benefit, idx) => (
+                          <li key={idx}>{benefit}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Compare Button */}
+              <div className="px-4 pb-4 pt-2">
                 <button
                   onClick={() => toggleCard(card.id)}
                   disabled={selectedIds.length >= maxCompare && !selectedIds.includes(card.id)}
-                  className={`w-full py-3 rounded-lg font-semibold transition-all duration-200 ${selectedIds.includes(card.id)
-                      ? "bg-gradient-to-r from-red-500 to-pink-600 text-white hover:from-red-600 hover:to-pink-700 shadow-md"
-                      : selectedIds.length >= maxCompare
-                        ? "bg-gray-200 text-gray-400 cursor-not-allowed"
-                        : "bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-700 hover:to-indigo-700 shadow-md"
+                  className={`w-full py-2 rounded-lg font-medium transition-all duration-200 ${selectedIds.includes(card.id)
+                    ? "bg-gradient-to-r from-red-500 to-pink-600 text-white hover:from-red-600 hover:to-pink-700"
+                    : selectedIds.length >= maxCompare
+                      ? "bg-gray-200 text-gray-400 cursor-not-allowed"
+                      : "bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-700 hover:to-indigo-700"
                     }`}
                 >
                   {selectedIds.includes(card.id) ? "Remove from Comparison" : "Add to Compare"}
                 </button>
               </div>
             </article>
+
           ))}
         </div>
 
@@ -693,7 +672,7 @@ export default function CreditCardComparison() {
         {selectedCards.length > 0 && (
           <section aria-labelledby="comparison-results" className="mb-10">
             <div className="bg-white rounded-xl shadow-lg overflow-hidden">
-              <div className="bg-gradient-to-r from-teal-400 to-blue-600 text-white p-6">
+              <div className="bg-gradient-to-r from-teal-400 to-blue-600 text-white p-3">
                 <h2 id="comparison-results" className="text-2xl font-bold">
                   Side-by-Side Comparison
                 </h2>

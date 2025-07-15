@@ -1,7 +1,10 @@
-'use client';
 
+'use client';
+import { useQuery } from '@tanstack/react-query';
+import { fetchSchemes } from '@/lib/api';
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import LoadingSpinner from '@/components/ui/Loading';
 import {
   Building,
   Home,
@@ -94,11 +97,10 @@ const CategoryFilter: React.FC<{ activeCategory: string; setActiveCategory: (cat
       <button
         key={id}
         onClick={() => setActiveCategory(id)}
-        className={`flex items-center px-4 py-2 rounded-full transition-all duration-200 ${
-          activeCategory === id
+        className={`flex items-center px-4 py-2 rounded-full transition-all duration-200 ${activeCategory === id
             ? 'bg-gradient-to-r from-teal-600 to-blue-600 text-white shadow-md'
             : 'bg-white text-gray-700 hover:bg-gradient-to-r hover:from-teal-50 hover:to-blue-50 shadow-sm'
-        }`}
+          }`}
       >
         <Icon className="w-5 h-5 mr-2" />
         {name}
@@ -121,25 +123,32 @@ const SearchBar: React.FC<{ searchQuery: string; setSearchQuery: (query: string)
     />
   </div>
 );
-
+function transformScheme(raw: any): Scheme {
+  return {
+    id: raw.id,
+    icon: raw.icon || 'PiggyBank',
+    name: raw.name,
+    description: raw.description,
+    interest_rate: raw.interest_rate,
+    tenure: raw.tenure,
+    category: raw.category,
+    link: raw.link,
+  };
+}
 export default function Page() {
-  const [schemes, setSchemes] = useState<Scheme[]>([]);
   const [activeCategory, setActiveCategory] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
 
-  useEffect(() => {
-    const fetchSchemes = async () => {
-      const res = await fetch('https://jx9w6qs8-8000.inc1.devtunnels.ms/schemes');
-      const data = await res.json();
-      setSchemes(data);
-    };
-    fetchSchemes();
-  }, []);
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ['schemes'],
+    queryFn: fetchSchemes,
+  });
+  const schemes: Scheme[] = (data || []).map(transformScheme);
 
   const filteredSchemes = schemes.filter(scheme => {
     const matchesCategory = activeCategory === 'all' || scheme.category === activeCategory;
     const matchesSearch = scheme.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                          scheme.description.toLowerCase().includes(searchQuery.toLowerCase());
+      scheme.description.toLowerCase().includes(searchQuery.toLowerCase());
     return matchesCategory && matchesSearch;
   });
 
@@ -150,7 +159,33 @@ export default function Page() {
         <SearchBar searchQuery={searchQuery} setSearchQuery={setSearchQuery} />
         <CategoryFilter activeCategory={activeCategory} setActiveCategory={setActiveCategory} />
 
-        {filteredSchemes.length > 0 ? (
+        {/* {filteredSchemes.length > 0 ? (
+          <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8 xl:gap-10">
+            {filteredSchemes.map((scheme) => (
+              <SchemeCard key={scheme.id} {...scheme} />
+            ))}
+          </section>
+        ) : (
+          <div className="text-center py-16">
+            <div className="mx-auto w-24 h-24 bg-blue-100 rounded-full flex items-center justify-center mb-6">
+              <Search className="w-12 h-12 text-teal-600" />
+            </div>
+            <h3 className="text-2xl font-bold text-gray-800 mb-2">No schemes found</h3>
+            <p className="text-gray-600 max-w-md mx-auto">
+              Try adjusting your search or filter criteria to find what you're looking for.
+            </p>
+          </div>
+        )} */}
+        {isLoading ? (
+          <div className="flex justify-center items-center py-20">
+            <LoadingSpinner label="Loading schemes..." />
+          </div>
+        ) : isError ? (
+          <div className="text-center py-16 text-red-600">
+            <h3 className="text-2xl font-bold mb-2">Failed to load schemes</h3>
+            <p className="text-gray-600 max-w-md mx-auto">Please try again later.</p>
+          </div>
+        ) : filteredSchemes.length > 0 ? (
           <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8 xl:gap-10">
             {filteredSchemes.map((scheme) => (
               <SchemeCard key={scheme.id} {...scheme} />
@@ -167,6 +202,7 @@ export default function Page() {
             </p>
           </div>
         )}
+
       </main>
     </div>
   );

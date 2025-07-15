@@ -1,8 +1,10 @@
 "use client";
-
+import LoadingSpinner from '@/components/ui/Loading';
 import { Disclosure } from '@headlessui/react';
 import { ChevronDownIcon } from '@heroicons/react/20/solid';
 import { useState, useEffect } from "react";
+import { useQuery } from '@tanstack/react-query';
+import { fetchCards } from '@/lib/api';
 
 type Card = {
   id: number;
@@ -99,34 +101,46 @@ export default function CreditCardComparison() {
     minAge: "",
     cashback: ""
   });
-  const [CARDS, setCARDS] = useState<Card[]>([]);
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
+  // const [CARDS, setCARDS] = useState<Card[]>([]);
+  // const [error, setError] = useState<string | null>(null);
+  // const [loading, setLoading] = useState<boolean>(true);
 
-  useEffect(() => {
-    const fetchCards = async () => {
-      try {
-        const res = await fetch("https://jx9w6qs8-8000.inc1.devtunnels.ms/credit-card");
-        console.log("✅ Response object:", res);
-        if (!res.ok) {
-          throw new Error(`Failed to fetch: ${res.statusText}`);
-        }
-        const data: Card[] = await res.json();
-        console.log("Fetched Cards:", data);
-        const transformedCards = data.map(transformCard); // ✅ use the function
-        console.log("Fetched Cards:", transformedCards);
-        setCARDS(transformedCards);
-        // setCARDS(data);
-      } catch (err: any) {
-        console.error("Error fetching cards:", err.message);
-        setError(err.message || "Unknown error");
-      } finally {
-        setLoading(false);
-      }
-    };
+  // useEffect(() => {
+  //   const fetchCards = async () => {
+  //     try {
+  //       const res = await fetch("https://jx9w6qs8-8000.inc1.devtunnels.ms/credit-card");
+  //       console.log("✅ Response object:", res);
+  //       if (!res.ok) {
+  //         throw new Error(`Failed to fetch: ${res.statusText}`);
+  //       }
+  //       const data: Card[] = await res.json();
+  //       console.log("Fetched Cards:", data);
+  //       const transformedCards = data.map(transformCard); // ✅ use the function
+  //       console.log("Fetched Cards:", transformedCards);
+  //       setCARDS(transformedCards);
+  //       // setCARDS(data);
+  //     } catch (err: any) {
+  //       console.error("Error fetching cards:", err.message);
+  //       setError(err.message || "Unknown error");
+  //     } finally {
+  //       setLoading(false);
+  //     }
+  //   };
 
-    fetchCards();
-  }, []);
+  //   fetchCards();
+  // }, []);
+  const {
+    data: rawCards,
+    isLoading,
+    isError,
+    error,
+  } = useQuery({
+    queryKey: ["credit-cards"],
+    queryFn: fetchCards,
+  });
+
+  // ✅ Transform data
+  const CARDS: Card[] = rawCards?.map(transformCard) ?? [];
 
 
 
@@ -541,111 +555,114 @@ export default function CreditCardComparison() {
 
         </div>
         {/* Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
-          {filteredCards.map((card) => (
-            <article
-              key={card.id}
-              className={`bg-white rounded-2xl border border-gray-200 shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden text-sm ${selectedIds.includes(card.id)
-                ? "ring-2 ring-blue-300"
-                : ""
-                }`}
-            >
-              {/* Header Image Section */}
-              <div className="relative w-full h-28 bg-gradient-to-r from-blue-50 to-purple-50 flex items-center justify-center">
-                <img
-                  src={card.image}
-                  alt={`${card.name} image`}
-                  className="h-20 object-contain"
-                />
-                <div className="absolute top-2 right-2 px-2 py-1 rounded-md bg-gradient-to-r from-blue-600 to-purple-600 text-white text-[10px] font-semibold shadow-sm">
-                  {card.issuer}
-                </div>
-              </div>
-
-              {/* Info Section */}
-              <div className="p-4 space-y-2 border-b border-gray-100">
-                {card.highlightFeature && (
-                  <div className="inline-block bg-green-100 text-green-800 text-xs font-medium px-2 py-1 rounded-full">
-                    {card.highlightFeature}
+        {isLoading ? (
+          <LoadingSpinner label="Loading credit cards..." />
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
+            {filteredCards.map((card) => (
+              <article
+                key={card.id}
+                className={`bg-white rounded-2xl border border-gray-200 shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden text-sm ${selectedIds.includes(card.id)
+                  ? "ring-2 ring-blue-300"
+                  : ""
+                  }`}
+              >
+                {/* Header Image Section */}
+                <div className="relative w-full h-28 bg-gradient-to-r from-blue-50 to-purple-50 flex items-center justify-center">
+                  <img
+                    src={card.image}
+                    alt={`${card.name} image`}
+                    className="h-20 object-contain"
+                  />
+                  <div className="absolute top-2 right-2 px-2 py-1 rounded-md bg-gradient-to-r from-blue-600 to-purple-600 text-white text-[10px] font-semibold shadow-sm">
+                    {card.issuer}
                   </div>
-                )}
-
-                <h2 className="text-base font-semibold text-gray-800 leading-snug">{card.name}</h2>
-
-                {card.rating && (
-                  <div className="flex items-center gap-2">
-                    <div className="flex">{renderStars(card.rating)}</div>
-                    <span className="text-gray-600 text-xs font-medium">{card.rating}</span>
-                  </div>
-                )}
-              </div>
-
-              {/* Summary Info */}
-              <div className="px-4 py-3 space-y-2">
-                <div className="flex justify-between text-sm">
-                  <span className="text-gray-500">Annual Fee:</span>
-                  <span className="font-semibold text-gray-800">{card.annualFee}</span>
                 </div>
-                <div className="flex justify-between text-sm">
-                  <span className="text-gray-500">Credit Limit:</span>
-                  <span className="font-semibold text-gray-800">{card.creditLimit}</span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span className="text-gray-500">Rewards:</span>
-                  <span className="text-gray-700">{card.rewards}</span>
-                </div>
-              </div>
 
-              {/* Expandable Details */}
-              <div className="px-4 pb-3">
-                <button
-                  onClick={() => toggleExpand(card.id)}
-                  className="text-blue-600 hover:text-blue-800 text-sm font-medium flex items-center gap-1"
-                  aria-expanded={expandedCard === card.id}
-                  aria-controls={`card-details-${card.id}`}
-                >
-                  {expandedCard === card.id ? "Hide Details" : "View Details"}
-                  <span className={`transform transition-transform ${expandedCard === card.id ? 'rotate-180' : ''}`}>▼</span>
-                </button>
-
-                {expandedCard === card.id && (
-                  <div id={`card-details-${card.id}`} className="mt-3 pt-3 space-y-2 border-t border-gray-100 text-sm text-gray-700">
-                    <div><strong>Processing Fee:</strong> {card.processingFee}</div>
-                    <div><strong>Interest Rate:</strong> {card.interestRate}</div>
-                    <div><strong>Eligibility:</strong> {card.eligibility}</div>
-                    <div><strong>Card Network:</strong> {card.cardNetwork}</div>
-                    <div><strong>Cashback:</strong> {card.cashback || "N/A"}</div>
-                    <div>
-                      <strong>Key Benefits:</strong>
-                      <ul className="mt-1 list-disc list-inside space-y-1">
-                        {card.benefits.map((benefit, idx) => (
-                          <li key={idx}>{benefit}</li>
-                        ))}
-                      </ul>
+                {/* Info Section */}
+                <div className="p-4 space-y-2 border-b border-gray-100">
+                  {card.highlightFeature && (
+                    <div className="inline-block bg-green-100 text-green-800 text-xs font-medium px-2 py-1 rounded-full">
+                      {card.highlightFeature}
                     </div>
+                  )}
+
+                  <h2 className="text-base font-semibold text-gray-800 leading-snug">{card.name}</h2>
+
+                  {card.rating && (
+                    <div className="flex items-center gap-2">
+                      <div className="flex">{renderStars(card.rating)}</div>
+                      <span className="text-gray-600 text-xs font-medium">{card.rating}</span>
+                    </div>
+                  )}
+                </div>
+
+                {/* Summary Info */}
+                <div className="px-4 py-3 space-y-2">
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-500">Annual Fee:</span>
+                    <span className="font-semibold text-gray-800">{card.annualFee}</span>
                   </div>
-                )}
-              </div>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-500">Credit Limit:</span>
+                    <span className="font-semibold text-gray-800">{card.creditLimit}</span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-500">Rewards:</span>
+                    <span className="text-gray-700">{card.rewards}</span>
+                  </div>
+                </div>
 
-              {/* Compare Button */}
-              <div className="px-4 pb-4 pt-2">
-                <button
-                  onClick={() => toggleCard(card.id)}
-                  disabled={selectedIds.length >= maxCompare && !selectedIds.includes(card.id)}
-                  className={`w-full py-2 rounded-lg font-medium transition-all duration-200 ${selectedIds.includes(card.id)
-                    ? "bg-gradient-to-r from-red-500 to-pink-600 text-white hover:from-red-600 hover:to-pink-700"
-                    : selectedIds.length >= maxCompare
-                      ? "bg-gray-200 text-gray-400 cursor-not-allowed"
-                      : "bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-700 hover:to-indigo-700"
-                    }`}
-                >
-                  {selectedIds.includes(card.id) ? "Remove from Comparison" : "Add to Compare"}
-                </button>
-              </div>
-            </article>
+                {/* Expandable Details */}
+                <div className="px-4 pb-3">
+                  <button
+                    onClick={() => toggleExpand(card.id)}
+                    className="text-blue-600 hover:text-blue-800 text-sm font-medium flex items-center gap-1"
+                    aria-expanded={expandedCard === card.id}
+                    aria-controls={`card-details-${card.id}`}
+                  >
+                    {expandedCard === card.id ? "Hide Details" : "View Details"}
+                    <span className={`transform transition-transform ${expandedCard === card.id ? 'rotate-180' : ''}`}>▼</span>
+                  </button>
 
-          ))}
-        </div>
+                  {expandedCard === card.id && (
+                    <div id={`card-details-${card.id}`} className="mt-3 pt-3 space-y-2 border-t border-gray-100 text-sm text-gray-700">
+                      <div><strong>Processing Fee:</strong> {card.processingFee}</div>
+                      <div><strong>Interest Rate:</strong> {card.interestRate}</div>
+                      <div><strong>Eligibility:</strong> {card.eligibility}</div>
+                      <div><strong>Card Network:</strong> {card.cardNetwork}</div>
+                      <div><strong>Cashback:</strong> {card.cashback || "N/A"}</div>
+                      <div>
+                        <strong>Key Benefits:</strong>
+                        <ul className="mt-1 list-disc list-inside space-y-1">
+                          {card.benefits.map((benefit, idx) => (
+                            <li key={idx}>{benefit}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Compare Button */}
+                <div className="px-4 pb-4 pt-2">
+                  <button
+                    onClick={() => toggleCard(card.id)}
+                    disabled={selectedIds.length >= maxCompare && !selectedIds.includes(card.id)}
+                    className={`w-full py-2 rounded-lg font-medium transition-all duration-200 ${selectedIds.includes(card.id)
+                      ? "bg-gradient-to-r from-red-500 to-pink-600 text-white hover:from-red-600 hover:to-pink-700"
+                      : selectedIds.length >= maxCompare
+                        ? "bg-gray-200 text-gray-400 cursor-not-allowed"
+                        : "bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-700 hover:to-indigo-700"
+                      }`}
+                  >
+                    {selectedIds.includes(card.id) ? "Remove from Comparison" : "Add to Compare"}
+                  </button>
+                </div>
+              </article>
+
+            ))}
+          </div>)}
 
         {/* Empty State when no cards match filters */}
         {filteredCards.length === 0 && (

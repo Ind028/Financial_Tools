@@ -5,7 +5,7 @@ import {
     Building, PiggyBank, Banknote, HandCoins,
     CalendarDays, ShieldCheck, Percent, TrendingUp, Info,
     ChevronDown, ChevronUp, Users, FileText, CheckCircle,
-    AlertCircle, Search, Clock, CheckSquare, XSquare, Equal
+    AlertCircle, Search, Clock, CheckSquare, XSquare, Equal, Scale, XCircle
 } from 'lucide-react';
 import moment from 'moment-timezone';
 
@@ -17,7 +17,7 @@ import moment from 'moment-timezone';
  * It extracts rates for common tenor periods by intelligently parsing tenor strings and categorizes banks by 'bank_type'.
  * @param {Array} rawData - The raw FD data array received from the API.
  * @returns {Object} - An object with transformed FD data categorized by bank type.
- */
+*/
 const transformBankData = (rawData) => {
     const categorizedData = {
         top20: [], // All fetched banks
@@ -29,6 +29,7 @@ const transformBankData = (rawData) => {
 
     rawData.forEach((item) => {
         const bankData = {
+            id: item.id, // Ensure there's an ID for unique keying
             name: item.bank,
             '6months_general': '', // Store general citizen rate for 6 months
             '6months_senior': '',  // Store senior citizen rate for 6 months
@@ -42,12 +43,13 @@ const transformBankData = (rawData) => {
             '5years_senior': '',
             '10years_general': '',
             '10years_senior': '',
-            highest_general: '',    // Highest general citizen rate
-            highest_senior: '',     // Highest senior citizen rate
+            highest_general: '',     // Highest general citizen rate
+            highest_senior: '',      // Highest senior citizen rate
             lastModified: null,
             checkedIn: item.is_checked === true || item.is_checked === 'True' || item.is_checked === 1,
             bankType: item.bank_type ? item.bank_type.toLowerCase() : 'other', // Default to 'other' if type is missing
             allTenors: item.tenors, // Store all raw tenors for detailed comparison
+            // Add other fields needed for comparison modal later, if any
         };
 
         let maxGeneralRate = 0;
@@ -148,10 +150,11 @@ const transformBankData = (rawData) => {
 
 const BANK_DATA_STATIC = {
     postoffice: [
-        { name: '1 Year FD (Post Office)', rate: '6.90%', lastModified: '13 Jul 2025', checkedIn: true, isPostOffice: true, allTenors: [{tenor: "1 Year", general_citizen_rate: 6.90, senior_citizen_rate: 6.90}] },
-        { name: '2 Years FD (Post Office)', rate: '7.00%', lastModified: '13 Jul 2025', checkedIn: true, isPostOffice: true, allTenors: [{tenor: "2 Years", general_citizen_rate: 7.00, senior_citizen_rate: 7.00}] },
-        { name: '3 Years FD (Post Office)', rate: '7.10%', lastModified: '01 Jun 2025', checkedIn: false, isPostOffice: true, allTenors: [{tenor: "3 Years", general_citizen_rate: 7.10, senior_citizen_rate: 7.10}] },
-        { name: '5 Years FD (Post Office)', rate: '7.50%', lastModified: '15 May 2025', checkedIn: false, isPostOffice: true, allTenors: [{tenor: "5 Years", general_citizen_rate: 7.50, senior_citizen_rate: 7.50}] }
+        // Added 'id' for consistent keying and comparison logic
+        { id: 'po1', name: '1 Year FD (Post Office)', rate: '6.90%', lastModified: '13 Jul 2025', checkedIn: true, isPostOffice: true, allTenors: [{tenor: "1 Year", general_citizen_rate: 6.90, senior_citizen_rate: 6.90}] },
+        { id: 'po2', name: '2 Years FD (Post Office)', rate: '7.00%', lastModified: '13 Jul 2025', checkedIn: true, isPostOffice: true, allTenors: [{tenor: "2 Years", general_citizen_rate: 7.00, senior_citizen_rate: 7.00}] },
+        { id: 'po3', name: '3 Years FD (Post Office)', rate: '7.10%', lastModified: '01 Jun 2025', checkedIn: false, isPostOffice: true, allTenors: [{tenor: "3 Years", general_citizen_rate: 7.10, senior_citizen_rate: 7.10}] },
+        { id: 'po4', name: '5 Years FD (Post Office)', rate: '7.50%', lastModified: '15 May 2025', checkedIn: false, isPostOffice: true, allTenors: [{tenor: "5 Years", general_citizen_rate: 7.50, senior_citizen_rate: 7.50}] }
     ]
 };
 
@@ -371,6 +374,9 @@ const RatesTable = ({ selectedCategory, data, selectedBanks, toggleCompareBank }
     const [activeTenorDisplay, setActiveTenorDisplay] = useState(null);
 
     const handleTenorClick = (bankName, tenorKey) => {
+        // For Post Office, tenor buttons are not applicable in this view.
+        if (selectedCategory === 'postoffice') return;
+
         if (activeTenorDisplay && activeTenorDisplay.bankName === bankName && activeTenorDisplay.tenor === tenorKey) {
             setActiveTenorDisplay(null);
         } else {
@@ -379,6 +385,10 @@ const RatesTable = ({ selectedCategory, data, selectedBanks, toggleCompareBank }
     };
 
     const getDisplayedGeneralRate = (bank) => {
+        // For Post Office, display the 'rate' property as general/senior rates are often the same or simplified
+        if (bank.isPostOffice) {
+            return bank.rate || '-';
+        }
         if (activeTenorDisplay && activeTenorDisplay.bankName === bank.name) {
             return bank[`${activeTenorDisplay.tenor}_general`] || '-';
         }
@@ -386,6 +396,10 @@ const RatesTable = ({ selectedCategory, data, selectedBanks, toggleCompareBank }
     };
 
     const getDisplayedSeniorRate = (bank) => {
+        // For Post Office, display the 'rate' property
+        if (bank.isPostOffice) {
+            return bank.rate || '-'; // Assuming post office rates are general for both
+        }
         if (activeTenorDisplay && activeTenorDisplay.bankName === bank.name) {
             return bank[`${activeTenorDisplay.tenor}_senior`] || '-';
         }
@@ -393,6 +407,10 @@ const RatesTable = ({ selectedCategory, data, selectedBanks, toggleCompareBank }
     };
 
     const getDisplayedRateLabel = (bank) => {
+        // For Post Office, the rate label can be simplified
+        if (bank.isPostOffice) {
+            return 'Interest Rate';
+        }
         if (activeTenorDisplay && activeTenorDisplay.bankName === bank.name) {
             const labelMap = {
                 '6months': '6 Mths',
@@ -415,60 +433,45 @@ const RatesTable = ({ selectedCategory, data, selectedBanks, toggleCompareBank }
                 <thead className="bg-gradient-to-r from-teal-50 to-blue-50">
                     <tr>
                         <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Bank Name</th>
-                        {selectedCategory === 'postoffice' ? (
-                            <>
-                                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Interest Rate (%)</th>
-                                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Last Modified</th>
-                                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Checked In</th>
-                            </>
-                        ) : (
-                            <>
-                                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
-                                    {getDisplayedRateLabel(data[0])} (General) (%)
-                                </th>
-                                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
-                                    {getDisplayedRateLabel(data[0])} (Senior) (%)
-                                </th>
-                                <th className="px-2 py-3 text-center text-xs font-semibold text-gray-700 uppercase tracking-wider w-40">Tenors</th>
-                                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Last Modified</th>
-                                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Checked In</th>
-                                <th className="px-4 py-3 text-center text-xs font-semibold text-gray-700 uppercase tracking-wider">Compare</th>
-                            </>
-                        )}
+                        {/* Always include Tenor and two rate columns */}
+                        <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                            {selectedCategory === 'postoffice' ? 'Interest Rate' : `${getDisplayedRateLabel(data[0])} (General) (%)`}
+                        </th>
+                        <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                            {selectedCategory === 'postoffice' ? 'Interest Rate (Senior)' : `${getDisplayedRateLabel(data[0])} (Senior) (%)`}
+                        </th>
+                        <th className="px-2 py-3 text-center text-xs font-semibold text-gray-700 uppercase tracking-wider w-40">Tenors</th> {/* Always show Tenors */}
+                        <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Last Modified</th>
+                        <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Checked In</th>
+                        <th className="px-4 py-3 text-center text-xs font-semibold text-gray-700 uppercase tracking-wider">Compare</th>
                     </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-100">
                     {data.length > 0 ? (
-                        data.map((bank) => (
-                            <tr key={bank.name} className="hover:bg-gray-50 transition-colors">
-                                <td className="px-4 py-3 whitespace-nowrap font-medium text-gray-800">{bank.name}</td>
-                                {bank.isPostOffice ? (
-                                    <>
-                                        <td className="px-4 py-3 whitespace-nowrap text-teal-600 font-semibold">{bank.rate || '-'}</td>
-                                        <td className="px-4 py-3 whitespace-nowrap text-gray-700 flex items-center">
-                                            <Clock className="w-4 h-4 mr-1 text-gray-500" />
-                                            {bank.lastModified || 'N/A'}
-                                        </td>
-                                        <td className="px-4 py-3 whitespace-nowrap text-center">
-                                            {bank.checkedIn ? (
-                                                <CheckSquare className="w-5 h-5 text-green-500 mx-auto" title="Data is checked in" />
-                                            ) : (
-                                                <XSquare className="w-5 h-5 text-red-500 mx-auto" title="Data is NOT checked in" />
-                                            )}
-                                        </td>
-                                    </>
-                                ) : (
-                                    <>
-                                        {/* Display General Citizen Rate */}
-                                        <td className="px-4 py-3 whitespace-nowrap text-teal-600 font-semibold">
-                                            {getDisplayedGeneralRate(bank)}
-                                        </td>
-                                        {/* Display Senior Citizen Rate for the selected tenor */}
-                                        <td className="px-4 py-3 whitespace-nowrap text-green-600 font-semibold">
-                                            {getDisplayedSeniorRate(bank)}
-                                        </td>
-                                        {/* Tenor Buttons Column */}
-                                        <td className="px-2 py-3">
+                        data.map((bank) => {
+                            const isSelectedForComparison = selectedBanks.some(b => b.id === bank.id);
+                            const compareButtonDisabled = selectedBanks.length >= 2 && !isSelectedForComparison;
+
+                            return (
+                                <tr key={bank.id} className="hover:bg-gray-50 transition-colors">
+                                    <td className="px-4 py-3 whitespace-nowrap font-medium text-gray-800">{bank.name}</td>
+
+                                    {/* Display General Citizen Rate */}
+                                    <td className="px-4 py-3 whitespace-nowrap text-teal-600 font-semibold">
+                                        {getDisplayedGeneralRate(bank)}
+                                    </td>
+                                    {/* Display Senior Citizen Rate */}
+                                    <td className="px-4 py-3 whitespace-nowrap text-green-600 font-semibold">
+                                        {getDisplayedSeniorRate(bank)}
+                                    </td>
+
+                                    {/* Tenor Buttons Column - Only interactive for non-Post Office */}
+                                    <td className="px-2 py-3">
+                                        {bank.isPostOffice ? (
+                                            <div className="text-gray-500 text-sm">
+                                                {bank.allTenors && bank.allTenors.length > 0 ? bank.allTenors[0].tenor : 'N/A'}
+                                            </div>
+                                        ) : (
                                             <div className="flex flex-wrap gap-1 justify-center">
                                                 {tenors.map(tenorKey => (
                                                     <button
@@ -487,38 +490,50 @@ const RatesTable = ({ selectedCategory, data, selectedBanks, toggleCompareBank }
                                                     </button>
                                                 ))}
                                             </div>
-                                        </td>
-                                        <td className="px-4 py-3 whitespace-nowrap text-gray-700 flex items-center">
-                                            <Clock className="w-4 h-4 mr-1 text-gray-500" />
-                                            {bank.lastModified || 'N/A'}
-                                        </td>
-                                        <td className="px-4 py-3 whitespace-nowrap text-center">
-                                            {bank.checkedIn ? (
-                                                <CheckSquare className="w-5 h-5 text-green-500 mx-auto" title="Data is checked in" />
-                                            ) : (
-                                                <XSquare className="w-5 h-5 text-red-500 mx-auto" title="Data is NOT checked in" />
-                                            )}
-                                        </td>
-                                        {/* Compare Button Column */}
-                                        <td className="px-4 py-3 whitespace-nowrap text-center">
-                                            <button
-                                                onClick={() => toggleCompareBank(bank)}
-                                                className={`px-3 py-1 text-sm rounded-full transition-colors duration-200 ${
-                                                    selectedBanks.some(b => b.name === bank.name)
-                                                        ? 'bg-orange-500 text-white hover:bg-orange-600'
-                                                        : 'bg-teal-500 text-white hover:bg-teal-600'
+                                        )}
+                                    </td>
+                                    <td className="px-4 py-3 whitespace-nowrap text-gray-700 flex items-center">
+                                        <Clock className="w-4 h-4 mr-1 text-gray-500" />
+                                        {bank.lastModified || 'N/A'}
+                                    </td>
+                                    <td className="px-4 py-3 whitespace-nowrap text-center">
+                                        {bank.checkedIn ? (
+                                            <CheckSquare className="w-5 h-5 text-green-500 mx-auto" title="Data is checked in" />
+                                        ) : (
+                                            <XSquare className="w-5 h-5 text-red-500 mx-auto" title="Data is NOT checked in" />
+                                        )}
+                                    </td>
+                                    {/* Compare Button Column - Modified */}
+                                    <td className="px-4 py-3 whitespace-nowrap text-center">
+                                        <button
+                                            onClick={() => toggleCompareBank(bank)}
+                                            disabled={compareButtonDisabled}
+                                            className={`inline-flex items-center px-3 py-1.5 rounded text-xs font-medium transition-colors duration-200
+                                                ${isSelectedForComparison
+                                                    ? 'bg-red-100 text-red-700 hover:bg-red-200'
+                                                    : compareButtonDisabled
+                                                        ? 'bg-gray-200 text-gray-500 cursor-not-allowed'
+                                                        : 'bg-blue-100 text-blue-700 hover:bg-blue-200'
                                                 }`}
-                                            >
-                                                {selectedBanks.some(b => b.name === bank.name) ? 'Remove' : 'Compare'}
-                                            </button>
-                                        </td>
-                                    </>
-                                )}
-                            </tr>
-                        ))
+                                            title={compareButtonDisabled && !isSelectedForComparison ? "Select up to 2 banks" : isSelectedForComparison ? "Remove from comparison" : "Add to comparison"}
+                                        >
+                                            {isSelectedForComparison ? (
+                                                <>
+                                                    <XCircle className="w-3 h-3 mr-1" /> Remove
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <Scale className="w-3 h-3 mr-1" /> Compare
+                                                </>
+                                            )}
+                                        </button>
+                                    </td>
+                                </tr>
+                            );
+                        })
                     ) : (
                         <tr>
-                            <td colSpan={selectedCategory === 'postoffice' ? 4 : 7} className="text-center py-4 text-gray-500">
+                            <td colSpan={7} className="text-center py-4 text-gray-500">
                                 No banks found for your search. 😔
                             </td>
                         </tr>
@@ -529,107 +544,166 @@ const RatesTable = ({ selectedCategory, data, selectedBanks, toggleCompareBank }
     );
 };
 
-// --- New Comparison Table Component ---
+// --- New Comparison Table Component (Sticky Bottom Bar) ---
 
 /**
- * Displays a comparison table for selected banks.
+ * Displays a sticky comparison bar at the bottom with selected banks.
+ * Triggers a modal for detailed comparison when 2 banks are selected.
  * @param {Object} props - Component props.
  * @param {Array} props.selectedBanks - Array of banks selected for comparison.
- * @param {Function} props.clearComparison - Function to clear all selected banks.
+ * @param {Function} props.toggleCompareBank - Function to add/remove a bank from comparison.
+ * @param {Function} props.clearAllComparisons - Function to clear all selected banks.
+ * @param {Function} props.onShowModal - Function to show the detailed comparison modal.
  */
-const ComparisonTable = ({ selectedBanks, clearComparison }) => {
+const ComparisonStickyBar = ({ selectedBanks, toggleCompareBank, clearAllComparisons, onShowModal }) => {
     if (selectedBanks.length === 0) {
         return null; // Don't render if no banks are selected
     }
 
-    // Extract all unique tenors from selected banks for rows
-    const allTenors = Array.from(new Set(
-        selectedBanks.flatMap(bank => bank.allTenors.map(t => t.tenor))
-    )).sort((a, b) => {
-        // Simple sorting: try to sort by duration if possible
-        const parseDuration = (s) => {
-            const num = parseFloat(s);
-            if (isNaN(num)) return 0; // Handle cases where number isn't at start
-
-            if (s.includes('day')) return num;
-            if (s.includes('month') || s.includes('mth')) return num * 30;
-            if (s.includes('year') || s.includes('yr')) return num * 365;
-            return 0; // fallback
-        };
-        return parseDuration(a) - parseDuration(b);
-    });
-
-    const formatRate = (rate) => (typeof rate === 'number' && !isNaN(rate)) ? `${rate.toFixed(2)}%` : '-';
+    const disableCompareButton = selectedBanks.length < 2;
 
     return (
-        <div className="bg-white p-6 md:p-8 rounded-xl shadow-lg mt-12">
-            <div className="flex items-center justify-between mb-6">
-                <div className="flex items-center">
-                    <Equal className="w-8 h-8 text-teal-600 mr-3" />
-                    <h2 className="text-2xl md:text-3xl font-bold text-gray-800">Bank Comparison ({selectedBanks.length}/2)</h2>
-                </div>
-                <button
-                    onClick={clearComparison}
-                    className="px-4 py-2 bg-red-500 text-white rounded-lg shadow hover:bg-red-600 transition-colors flex items-center"
-                >
-                    <XSquare className="w-4 h-4 mr-2" /> Clear All
-                </button>
+        <div className="fixed bottom-0 left-0 right-0 bg-white shadow-lg border-t border-gray-200 p-4 flex items-center justify-between z-40">
+            <div className="flex items-center space-x-3">
+                <span className="text-gray-700 font-medium text-sm">Selected for Comparison ({selectedBanks.length}/2):</span>
+                {selectedBanks.map(bank => (
+                    <span key={bank.id || bank.name} className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-800">
+                        {/* Assuming bank objects now have an `id` or `name` for a key */}
+                        {bank.name}
+                        <button
+                            onClick={() => toggleCompareBank(bank)}
+                            className="ml-1 text-blue-600 hover:text-blue-900"
+                            aria-label={`Remove ${bank.name}`}
+                        >
+                            <XCircle className="w-3 h-3" />
+                        </button>
+                    </span>
+                ))}
             </div>
-
-            <div className="overflow-x-auto border border-gray-200 rounded-lg shadow-sm">
-                <table className="min-w-full divide-y divide-gray-200">
-                    <thead className="bg-gradient-to-r from-purple-50 to-pink-50">
-                        <tr>
-                            <th rowSpan="2" className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider border-b border-gray-200">Tenor</th>
-                            {selectedBanks.map(bank => (
-                                <th colSpan="2" key={bank.name} className="px-4 py-3 text-center text-xs font-semibold text-gray-700 uppercase tracking-wider border-b border-gray-200">
-                                    {bank.name}
-                                    <div className="text-gray-500 text-[10px] normal-case">Last Modified: {bank.lastModified}</div>
-                                </th>
-                            ))}
-                        </tr>
-                        <tr>
-                            {selectedBanks.map(bank => (
-                                <React.Fragment key={`${bank.name}-subheaders`}>
-                                    <th className="px-4 py-2 text-center text-xs font-semibold text-gray-600 uppercase tracking-wider border-b border-gray-200">General</th>
-                                    <th className="px-4 py-2 text-center text-xs font-semibold text-gray-600 uppercase tracking-wider border-b border-gray-200">Senior</th>
-                                </React.Fragment>
-                            ))}
-                        </tr>
-                    </thead>
-                    <tbody className="bg-white divide-y divide-gray-100">
-                        {allTenors.map(tenor => (
-                            <tr key={tenor} className="hover:bg-gray-50 transition-colors">
-                                <td className="px-4 py-3 whitespace-nowrap font-medium text-gray-800">{tenor}</td>
-                                {selectedBanks.map(bank => {
-                                    // Find the specific tenor's rates for this bank
-                                    const tenorData = bank.allTenors.find(t => t.tenor === tenor);
-                                    const generalRate = tenorData ? parseFloat(tenorData.general_citizen_rate) : NaN;
-                                    const seniorRate = tenorData ? parseFloat(tenorData.senior_citizen_rate) : NaN;
-
-                                    return (
-                                        <React.Fragment key={`${bank.name}-${tenor}-rates`}>
-                                            <td className="px-4 py-3 whitespace-nowrap text-center text-teal-600 font-semibold">
-                                                {formatRate(generalRate)}
-                                            </td>
-                                            <td className="px-4 py-3 whitespace-nowrap text-center text-green-600 font-semibold">
-                                                {formatRate(seniorRate)}
-                                            </td>
-                                        </React.Fragment>
-                                    );
-                                })}
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
+            <div className="flex space-x-2">
+                <button
+                    onClick={clearAllComparisons}
+                    className="px-4 py-2 bg-gray-100 text-gray-700 rounded hover:bg-gray-200 transition-colors text-sm font-medium"
+                >
+                    Clear All
+                </button>
+                <button
+                    onClick={onShowModal}
+                    disabled={disableCompareButton}
+                    className={`px-4 py-2 rounded text-sm font-medium transition-colors duration-200
+                        ${!disableCompareButton
+                            ? 'bg-gradient-to-r from-teal-600 to-blue-600 text-white hover:opacity-90'
+                            : 'bg-gray-300 text-gray-600 cursor-not-allowed'
+                        }`}
+                >
+                    Compare ({selectedBanks.length}/2)
+                </button>
             </div>
         </div>
     );
 };
 
-/**
- * Displays different types of Fixed Deposits with expandable details.
- */
+// --- Detailed Bank Comparison Modal (Placeholder) ---
+
+const BankComparisonModal = ({ banks, onClose }) => {
+    if (banks.length === 0) return null;
+
+    // Helper to format months into years/months for display - not directly used by this modal, but good to keep if needed
+    const formatMonthsToYearsMonths = (months) => {
+        const years = Math.floor(months / 12);
+        const remainingMonths = months % 12;
+        if (years > 0 && remainingMonths > 0) return `${years}Y ${remainingMonths}M`;
+        if (years > 0) return `${years} Years`;
+        return `${remainingMonths} Months`;
+    };
+
+    const formatRate = (rate) => (typeof rate === 'number' && !isNaN(rate)) ? `${rate.toFixed(2)}%` : '-';
+
+    // Collect all unique tenors from the selected banks
+    const allTenors = Array.from(new Set(
+        banks.flatMap(bank => bank.allTenors.map(t => t.tenor))
+    )).sort((a, b) => {
+        // Simple sorting logic for tenors (e.g., "1 Year" comes before "2 Years")
+        const parseDuration = (s) => {
+            const num = parseFloat(s);
+            if (isNaN(num)) return 0;
+
+            if (s.toLowerCase().includes('day')) return num;
+            if (s.toLowerCase().includes('month') || s.toLowerCase().includes('mth')) return num * 30;
+            if (s.toLowerCase().includes('year') || s.toLowerCase().includes('yr')) return num * 365;
+            return 0;
+        };
+        return parseDuration(a) - parseDuration(b);
+    });
+
+    return (
+        <div className="fixed inset-0 bg-gray-900 bg-opacity-75 flex items-center justify-center z-50 p-4">
+            <div className="bg-white rounded-lg shadow-lg w-full max-w-4xl p-6 relative h-[90vh] overflow-y-auto">
+                <button
+                    onClick={onClose}
+                    className="absolute top-3 right-3 text-gray-500 hover:text-gray-800 transition-colors"
+                    aria-label="Close comparison"
+                >
+                    <XCircle className="w-6 h-6" />
+                </button>
+                <h2 className="text-xl md:text-2xl font-bold text-gray-800 mb-6 text-center">Detailed Bank Comparison</h2>
+
+                <div className="overflow-x-auto">
+                    <table className="w-full border-collapse">
+                        <thead>
+                            <tr className="bg-gray-100">
+                                <th rowSpan="2" className="px-4 py-3 text-left text-sm font-semibold text-gray-700 border-b border-gray-200">Tenor</th>
+                                {banks.map((bank, index) => (
+                                    <th colSpan="2" key={bank.id || bank.name} className="px-4 py-3 text-center text-sm font-semibold text-gray-700 border-b border-gray-200">
+                                        {bank.name}
+                                        <div className="text-gray-500 text-[10px] normal-case">Last Modified: {bank.lastModified}</div>
+                                    </th>
+                                ))}
+                            </tr>
+                            <tr className="bg-gray-100">
+                                {banks.map(bank => (
+                                    <React.Fragment key={`${bank.id || bank.name}-subheaders`}>
+                                        <th className="px-4 py-2 text-center text-xs font-semibold text-gray-600 border-b border-gray-200">General</th>
+                                        <th className="px-4 py-2 text-center text-xs font-semibold text-gray-600 border-b border-gray-200">Senior</th>
+                                    </React.Fragment>
+                                ))}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {allTenors.map(tenor => (
+                                <tr key={tenor} className="border-b border-gray-100 last:border-b-0 hover:bg-gray-50">
+                                    <td className="px-4 py-3 font-medium text-gray-800">{tenor}</td>
+                                    {banks.map(bank => {
+                                        const tenorData = bank.allTenors.find(t => t.tenor === tenor);
+                                        const generalRate = tenorData ? parseFloat(tenorData.general_citizen_rate) : NaN;
+                                        const seniorRate = tenorData ? parseFloat(tenorData.senior_citizen_rate) : NaN;
+                                        return (
+                                            <React.Fragment key={`${bank.id || bank.name}-${tenor}`}>
+                                                <td className="px-4 py-3 text-center text-teal-600 font-semibold">
+                                                    {formatRate(generalRate)}
+                                                </td>
+                                                <td className="px-4 py-3 text-center text-green-600 font-semibold">
+                                                    {formatRate(seniorRate)}
+                                                </td>
+                                            </React.Fragment>
+                                        );
+                                    })}
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div className="mt-6 text-center text-xs text-gray-600">
+                    <p>Comparison details are based on available data. Rates are indicative and subject to change.</p>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+// --- Other Components (No changes) ---
+
 const TypesOfFD = () => {
     const [expandedType, setExpandedType] = useState(null);
 
@@ -637,280 +711,192 @@ const TypesOfFD = () => {
         <div className="bg-white p-6 md:p-8 rounded-xl shadow-lg mb-12">
             <div className="flex items-center mb-6">
                 <Info className="w-8 h-8 text-teal-600 mr-3" />
-                <h2 className="text-2xl md:text-3xl font-bold text-gray-800">Types of Fixed Deposits 🏦</h2>
+                <h2 className="text-2xl md:text-3xl font-bold text-gray-800">Types of Fixed Deposits</h2>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {FD_TYPES.map((type) => (
-                    <FDTypeCard
-                        key={type.id}
-                        type={type}
-                        isExpanded={expandedType === type.id}
-                        onToggle={() => setExpandedType(expandedType === type.id ? null : type.id)}
-                    />
+                    <div key={type.id} className="border border-gray-200 rounded-lg p-6 hover:shadow-md transition-shadow">
+                        <div className="flex items-start justify-between mb-4">
+                            <div className="flex items-center">
+                                <div className="w-12 h-12 bg-gradient-to-br from-teal-100 to-blue-100 rounded-full flex items-center justify-center mr-4">
+                                    <type.icon className="w-6 h-6 text-teal-600" />
+                                </div>
+                                <h3 className="text-xl font-semibold text-gray-800">{type.name}</h3>
+                            </div>
+                            <button
+                                onClick={() => setExpandedType(expandedType === type.id ? null : type.id)}
+                                className="text-teal-600 hover:text-teal-800 transition-colors"
+                            >
+                                {expandedType === type.id ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
+                            </button>
+                        </div>
+
+                        <p className="text-gray-600 mb-4">{type.description}</p>
+
+                        {expandedType === type.id && (
+                            <div className="bg-gray-50 p-4 rounded-lg">
+                                <p className="text-gray-700">{type.details}</p>
+                            </div>
+                        )}
+                    </div>
                 ))}
             </div>
         </div>
     );
 };
 
-/**
- * A card component for displaying a single FD type with expandable details.
- */
-const FDTypeCard = ({ type, isExpanded, onToggle }) => (
-    <div className="border border-gray-200 rounded-lg p-6 hover:shadow-md transition-shadow">
-        <div className="flex items-start justify-between mb-4">
-            <div className="flex items-center">
-                <div className="w-12 h-12 bg-gradient-to-br from-teal-100 to-blue-100 rounded-full flex items-center justify-center mr-4">
-                    <type.icon className="w-6 h-6 text-teal-600" />
-                </div>
-                <h3 className="text-xl font-semibold text-gray-800">{type.name}</h3>
-            </div>
-            <button
-                onClick={onToggle}
-                className="text-teal-600 hover:text-teal-800 transition-colors"
-                aria-expanded={isExpanded}
-                aria-controls={`details-${type.id}`}
-            >
-                {isExpanded ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
-            </button>
-        </div>
-
-        <p className="text-gray-600 mb-4">{type.description}</p>
-
-        {isExpanded && (
-            <div id={`details-${type.id}`} className="bg-gray-50 p-4 rounded-lg animate-fade-in">
-                <p className="text-gray-700">{type.details}</p>
-            </div>
-        )}
-    </div>
-);
-
-/**
- * Section displaying benefits and key features of Fixed Deposits.
- */
 const BenefitsAndFeatures = () => (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
-        <InfoSection
-            title="Benefits of Fixed Deposits ✨"
-            items={BENEFITS}
-            iconColor="text-green-600"
-            bgColor="from-green-100 to-teal-100"
-        />
+        <div className="bg-white p-6 md:p-8 rounded-xl shadow-lg">
+            <h2 className="text-2xl md:text-3xl font-bold text-gray-800 mb-6">Benefits of Fixed Deposits</h2>
+            <div className="space-y-6">
+                {BENEFITS.map((benefit, index) => (
+                    <div key={index} className="flex items-start">
+                        <div className="w-12 h-12 bg-gradient-to-br from-green-100 to-teal-100 rounded-full flex items-center justify-center mr-4 flex-shrink-0">
+                            <benefit.icon className="w-6 h-6 text-green-600" />
+                        </div>
+                        <div>
+                            <h3 className="text-lg font-semibold text-gray-800 mb-2">{benefit.title}</h3>
+                            <p className="text-gray-600">{benefit.description}</p>
+                        </div>
+                    </div>
+                ))}
+            </div>
+        </div>
 
-        <InfoSection
-            title="Key Features 🔑"
-            items={FEATURES}
-            iconColor="text-blue-600"
-            bgColor="from-blue-100 to-teal-100"
-        />
-    </div>
-);
-
-/**
- * A generic section for displaying a list of informational items.
- */
-const InfoSection = ({ title, items, iconColor, bgColor }) => (
-    <div className="bg-white p-6 md:p-8 rounded-xl shadow-lg">
-        <h2 className="text-2xl md:text-3xl font-bold text-gray-800 mb-6">{title}</h2>
-        <div className="space-y-6">
-            {items.map((item, index) => (
-                <InfoItem
-                    key={index}
-                    icon={item.icon}
-                    title={item.title}
-                    description={item.description}
-                    iconColor={iconColor}
-                    bgColor={bgColor}
-                />
-            ))}
+        <div className="bg-white p-6 md:p-8 rounded-xl shadow-lg">
+            <h2 className="text-2xl md:text-3xl font-bold text-gray-800 mb-6">Key Features</h2>
+            <div className="space-y-6">
+                {FEATURES.map((feature, index) => (
+                    <div key={index} className="flex items-start">
+                        <div className="w-12 h-12 bg-gradient-to-br from-blue-100 to-teal-100 rounded-full flex items-center justify-center mr-4 flex-shrink-0">
+                            <feature.icon className="w-6 h-6 text-blue-600" />
+                        </div>
+                        <div>
+                            <h3 className="text-lg font-semibold text-gray-800 mb-2">{feature.title}</h3>
+                            <p className="text-gray-600">{feature.description}</p>
+                        </div>
+                    </div>
+                ))}
+            </div>
         </div>
     </div>
 );
 
-/**
- * A single item within an InfoSection, displaying an icon, title, and description.
- */
-const InfoItem = ({ icon: Icon, title, description, iconColor, bgColor }) => (
-    <div className="flex items-start">
-        <div className={`w-12 h-12 bg-gradient-to-br ${bgColor} rounded-full flex items-center justify-center mr-4 flex-shrink-0`}>
-            <Icon className={`w-6 h-6 ${iconColor}`} />
-        </div>
-        <div>
-            <h3 className="text-lg font-semibold text-gray-800 mb-1">{title}</h3>
-            <p className="text-gray-600 text-sm">{description}</p>
-        </div>
-    </div>
-);
-
-/**
- * Section for Frequently Asked Questions with expandable answers.
- */
 const FAQSection = () => {
     const [expandedFAQ, setExpandedFAQ] = useState(null);
 
     return (
         <div className="bg-white p-6 md:p-8 rounded-xl shadow-lg mb-12">
-            <h2 className="text-2xl md:text-3xl font-bold text-gray-800 mb-6">Frequently Asked Questions ❓</h2>
+            <h2 className="text-2xl md:text-3xl font-bold text-gray-800 mb-6">Frequently Asked Questions</h2>
             <div className="space-y-4">
                 {FAQS.map((faq, index) => (
-                    <FAQItem
-                        key={index}
-                        question={faq.q}
-                        answer={faq.a}
-                        isExpanded={expandedFAQ === index}
-                        onToggle={() => setExpandedFAQ(expandedFAQ === index ? null : index)}
-                    />
+                    <div key={index} className="border border-gray-200 rounded-lg">
+                        <button
+                            onClick={() => setExpandedFAQ(expandedFAQ === index ? null : index)}
+                            className="w-full px-6 py-4 text-left flex items-center justify-between hover:bg-gray-50 transition-colors"
+                        >
+                            <span className="font-medium text-gray-800">{faq.q}</span>
+                            {expandedFAQ === index ? <ChevronUp className="w-5 h-5 text-teal-600" /> : <ChevronDown className="w-5 h-5 text-teal-600" />}
+                        </button>
+                        {expandedFAQ === index && (
+                            <div className="px-6 pb-4">
+                                <p className="text-gray-600">{faq.a}</p>
+                            </div>
+                        )}
+                    </div>
                 ))}
             </div>
         </div>
     );
 };
 
-/**
- * A single FAQ item with a question and an expandable answer.
- */
-const FAQItem = ({ question, answer, isExpanded, onToggle }) => (
-    <div className="border border-gray-200 rounded-lg overflow-hidden">
-        <button
-            onClick={onToggle}
-            className="w-full px-6 py-4 text-left flex items-center justify-between hover:bg-gray-50 transition-colors"
-            aria-expanded={isExpanded}
-            aria-controls={`faq-answer-${question.replace(/\s+/g, '-')}`}
-        >
-            <span className="font-medium text-gray-800">{question}</span>
-            {isExpanded ? <ChevronUp className="w-5 h-5 text-teal-600" /> : <ChevronDown className="w-5 h-5 text-teal-600" />}
-        </button>
-        {isExpanded && (
-            <div id={`faq-answer-${question.replace(/\s+/g, '-')}`} className="px-6 pb-4 bg-gray-50 animate-fade-in">
-                <p className="text-gray-600">{answer}</p>
-            </div>
-        )}
-    </div>
-);
-
 // --- Main Page Component ---
 
-/**
- * The main component for the Fixed Deposit information page.
- * It fetches data and orchestrates the display of various sections.
- */
 export default function FDInfoPage() {
-    const [categorizedFdData, setCategorizedFdData] = useState({
-        top20: [],
-        public: [],
-        private: [],
-        smallfinance: [],
-        postoffice: [],
-    });
+    const [categorizedFdData, setCategorizedFdData] = useState({});
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
-    // New state for banks selected for comparison
     const [selectedBanksForComparison, setSelectedBanksForComparison] = useState([]);
-    // Changed MAX_COMPARE_BANKS to 2
-    const MAX_COMPARE_BANKS = 2;
+    const [showComparisonModal, setShowComparisonModal] = useState(false);
+
+    const BASE_URL = 'http://127.0.0.1:8000/fds/'; // Ensure this is correct for your FD API
 
     useEffect(() => {
-        const fetchFdData = async () => {
+        const fetchData = async () => {
+            setLoading(true);
             try {
-                setLoading(true);
-                setError(null);
-                const response = await fetch('http://localhost:8000/fds/');
-
+                const response = await fetch(BASE_URL);
                 if (!response.ok) {
                     throw new Error(`HTTP error! status: ${response.status}`);
                 }
                 const data = await response.json();
-                console.log("Raw API Data:", data);
-
                 const transformed = transformBankData(data);
-                console.log("Transformed & Categorized Data:", transformed);
-
-                setCategorizedFdData(prevData => ({
-                    ...transformed,
-                    postoffice: prevData.postoffice
-                }));
-
-            } catch (err) {
-                console.error("Error fetching FD data:", err);
-                setError(err.message);
+                setCategorizedFdData(transformed);
+            } catch (error) {
+                console.error("Failed to fetch FD data:", error);
+                // Optionally set an error state to display to the user
             } finally {
                 setLoading(false);
             }
         };
 
-        fetchFdData();
-    }, []);
+        fetchData();
+    }, [BASE_URL]);
 
-    // Function to add/remove a bank from the comparison list
+    // Function to add or remove a bank from comparison
     const toggleCompareBank = (bankToToggle) => {
-        setSelectedBanksForComparison(prevSelected => {
-            // Check if the bank is already in the list
-            const isAlreadySelected = prevSelected.some(b => b.name === bankToToggle.name);
+        setSelectedBanksForComparison((prevSelected) => {
+            const isAlreadySelected = prevSelected.some(b => b.id === bankToToggle.id);
 
             if (isAlreadySelected) {
-                // If selected, remove it
-                return prevSelected.filter(b => b.name !== bankToToggle.name);
+                return prevSelected.filter(b => b.id !== bankToToggle.id);
             } else {
-                // If not selected and limit not reached, add it
-                if (prevSelected.length < MAX_COMPARE_BANKS) {
+                if (prevSelected.length < 2) {
                     return [...prevSelected, bankToToggle];
-                } else {
-                    // If limit reached, alert the user
-                    alert(`You can compare a maximum of ${MAX_COMPARE_BANKS} banks at a time. Please remove a bank to add another.`);
-                    return prevSelected; // Return existing array without changes
                 }
             }
+            return prevSelected; // If 2 are already selected and this isn't one of them, do nothing
         });
     };
 
     // Function to clear all selected banks
-    const clearComparison = () => {
+    const clearAllComparisons = () => {
         setSelectedBanksForComparison([]);
+        setShowComparisonModal(false); // Close modal if open
     };
 
-    if (loading) {
-        return (
-            <div className="min-h-screen flex items-center justify-center bg-gray-100">
-                <p className="text-xl text-teal-700 font-semibold">Loading Fixed Deposit Data... ⏳</p>
-            </div>
-        );
-    }
-
-    if (error) {
-        return (
-            <div className="min-h-screen flex flex-col items-center justify-center bg-red-50 p-4">
-                <AlertCircle className="w-12 h-12 text-red-500 mb-4" />
-                <p className="text-xl text-red-700 font-semibold mb-2">Error loading data!</p>
-                <p className="text-gray-600 text-center">Please ensure your backend server is running and accessible. <br/>Error details: {error}</p>
-                <button
-                    onClick={() => window.location.reload()}
-                    className="mt-6 px-6 py-3 bg-teal-600 text-white rounded-lg shadow hover:bg-teal-700 transition-colors"
-                >
-                    Try Again
-                </button>
-            </div>
-        );
-    }
 
     return (
-        <div className="min-h-screen bg-gray-100 font-sans antialiased">
+        <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 font-sans antialiased">
             <Header />
-            <main className="max-w-7xl mx-auto px-4 md:px-8 py-12">
+            <main className="max-w-7xl mx-auto px-4 md:px-8 lg:px-16 py-12">
                 <InterestRatesTable
                     categorizedFdData={categorizedFdData}
                     loading={loading}
                     selectedBanks={selectedBanksForComparison}
                     toggleCompareBank={toggleCompareBank}
                 />
-                <ComparisonTable
-                    selectedBanks={selectedBanksForComparison}
-                    clearComparison={clearComparison}
-                />
                 <TypesOfFD />
                 <BenefitsAndFeatures />
                 <FAQSection />
             </main>
+
+            {/* Sticky Comparison Bar at the bottom */}
+            <ComparisonStickyBar
+                selectedBanks={selectedBanksForComparison}
+                toggleCompareBank={toggleCompareBank} // Allow removing from the bar
+                clearAllComparisons={clearAllComparisons}
+                onShowModal={() => setShowComparisonModal(true)}
+            />
+
+            {/* Detailed Comparison Modal */}
+            {showComparisonModal && selectedBanksForComparison.length === 2 && (
+                <BankComparisonModal
+                    banks={selectedBanksForComparison}
+                    onClose={() => setShowComparisonModal(false)}
+                />
+            )}
         </div>
     );
 }

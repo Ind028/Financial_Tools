@@ -817,32 +817,43 @@ const FAQSection = () => {
 export default function FDInfoPage() {
     const [categorizedFdData, setCategorizedFdData] = useState({});
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null); // Added error state from 'main' branch
     const [selectedBanksForComparison, setSelectedBanksForComparison] = useState([]);
     const [showComparisonModal, setShowComparisonModal] = useState(false);
 
-    const BASE_URL = 'http://127.0.0.1:8000/fds/'; // Ensure this is correct for your FD API
+    // Using process.env.NEXT_PUBLIC_API_BASE_URL as per the previous full code,
+    // but if BASE_URL is meant to be a direct string here, keep it.
+    // Given the previous code had process.env.NEXT_PUBLIC_API_BASE_URL, I'll use that.
+    // If you intend to use the local one 'http://127.0.0.1:8000/fds/', replace it back.
+    // For consistency with the full code you provided earlier, I'll assume it means to use the env variable.
+    const API_ENDPOINT = `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/v1/fd/all`; // This path was in your original, full code.
 
     useEffect(() => {
         const fetchData = async () => {
-            setLoading(true);
+            setLoading(true); // From 'main'
+            setError(null);   // From 'main'
             try {
-                const response = await fetch(BASE_URL);
+                // Resolved line: Use the defined API_ENDPOINT for fetch
+                const response = await fetch(API_ENDPOINT);
+
                 if (!response.ok) {
                     throw new Error(`HTTP error! status: ${response.status}`);
                 }
                 const data = await response.json();
+                // Assuming transformBankData is defined elsewhere in your file as in your first snippet
                 const transformed = transformBankData(data);
                 setCategorizedFdData(transformed);
             } catch (error) {
                 console.error("Failed to fetch FD data:", error);
-                // Optionally set an error state to display to the user
+                setError("Failed to load FD data. Please try again later."); // Set error state
+                // Optionally set fallback data, e.g., from BANK_DATA_STATIC if available
             } finally {
                 setLoading(false);
             }
         };
 
         fetchData();
-    }, [BASE_URL]);
+    }, [API_ENDPOINT]);
 
     // Function to add or remove a bank from comparison
     const toggleCompareBank = (bankToToggle) => {

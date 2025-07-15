@@ -1,8 +1,10 @@
 "use client";
-
+import LoadingSpinner from '@/components/ui/Loading';
 import { Disclosure } from '@headlessui/react';
 import { ChevronDownIcon } from '@heroicons/react/20/solid';
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useQuery } from '@tanstack/react-query';
+import { fetchCards } from '@/lib/api';
 
 type Card = {
   id: number;
@@ -25,122 +27,7 @@ type Card = {
   minAge?: number;
 };
 
-const CARDS: Card[] = [
-  {
-    id: 1,
-    name: "HDFC Regalia Credit Card",
-    issuer: "HDFC Bank",
-    annualFee: "₹2,500",
-    rewards: "4 points per ₹150 spent",
-    eligibility: "Income above ₹8L/year",
-    benefits: ["Lounge access", "Dining discounts", "Travel insurance", "Fuel surcharge waiver"],
-    rating: 4.2,
-    highlightFeature: "Best for Travel",
-    processingFee: "₹500",
-    interestRate: "3.5% per month",
-    creditLimit: "Up to ₹10L",
-    cardNetwork: "Visa",
-    cardType: "Travel",
-    joiningFee: "₹1,000",
-    cashback: "5% on flights",
-    minAge: 21
-  },
-  {
-    id: 2,
-    name: "SBI Card Elite",
-    issuer: "SBI",
-    annualFee: "₹4,999",
-    rewards: "2 points per ₹100 spent",
-    eligibility: "Income above ₹10L/year",
-    benefits: ["Movie tickets", "Lounge access", "Golf benefits", "Concierge services"],
-    rating: 4.0,
-    highlightFeature: "Premium Benefits",
-    processingFee: "₹1,000",
-    interestRate: "3.25% per month",
-    creditLimit: "Up to ₹15L",
-    cardNetwork: "Mastercard",
-    cardType: "Premium",
-    joiningFee: "₹1,500",
-    cashback: "10% on dining",
-    minAge: 23
-  },
-  {
-    id: 3,
-    name: "ICICI Platinum Chip Card",
-    issuer: "ICICI Bank",
-    annualFee: "₹500",
-    rewards: "Reward points on retail spends",
-    eligibility: "Salaried or self-employed",
-    benefits: ["Fuel surcharge waiver", "EMI conversion", "Online shopping offers"],
-    rating: 3.8,
-    highlightFeature: "Low Annual Fee",
-    processingFee: "₹250",
-    interestRate: "3.75% per month",
-    creditLimit: "Up to ₹5L",
-    cardNetwork: "Visa",
-    cardType: "Basic",
-    joiningFee: "₹0",
-    cashback: "2% on online shopping",
-    minAge: 18
-  },
-  {
-    id: 4,
-    name: "Axis Bank Magnus Credit Card",
-    issuer: "Axis Bank",
-    annualFee: "₹12,500",
-    rewards: "25 points per ₹200 spent",
-    eligibility: "Income above ₹15L/year",
-    benefits: ["Premium lounge access", "Fine dining", "Travel benefits", "Golf privileges"],
-    rating: 4.5,
-    highlightFeature: "Ultra Premium",
-    processingFee: "₹2,000",
-    interestRate: "3.0% per month",
-    creditLimit: "Up to ₹25L",
-    cardNetwork: "Mastercard",
-    cardType: "Ultra Premium",
-    joiningFee: "₹3,000",
-    cashback: "15% on international spends",
-    minAge: 25
-  },
-  {
-    id: 5,
-    name: "Kotak 811 Credit Card",
-    issuer: "Kotak Mahindra Bank",
-    annualFee: "₹199",
-    rewards: "1 point per ₹100 spent",
-    eligibility: "Income above ₹3L/year",
-    benefits: ["Digital wallet offers", "Online shopping cashback", "Utility bill payments"],
-    rating: 3.6,
-    highlightFeature: "Entry Level",
-    processingFee: "₹100",
-    interestRate: "3.9% per month",
-    creditLimit: "Up to ₹2L",
-    cardNetwork: "RuPay",
-    cardType: "Entry Level",
-    joiningFee: "₹0",
-    cashback: "1% on all spends",
-    minAge: 18
-  },
-  {
-    id: 6,
-    name: "Standard Chartered Ultimate Credit Card",
-    issuer: "Standard Chartered",
-    annualFee: "₹5,000",
-    rewards: "5 points per ₹150 spent",
-    eligibility: "Income above ₹12L/year",
-    benefits: ["Travel insurance", "Airport lounge", "Priority pass", "Concierge services"],
-    rating: 4.1,
-    highlightFeature: "Travel Focused",
-    processingFee: "₹750",
-    interestRate: "3.4% per month",
-    creditLimit: "Up to ₹12L",
-    cardNetwork: "Visa",
-    cardType: "Travel",
-    joiningFee: "₹1,500",
-    cashback: "10% on hotel bookings",
-    minAge: 21
-  }
-];
+
 
 const FEATURES = [
   { key: "issuer", label: "Bank/Issuer" },
@@ -152,6 +39,54 @@ const FEATURES = [
   { key: "eligibility", label: "Eligibility" },
   { key: "benefits", label: "Key Benefits" },
 ];
+function getCardNameFromURL(url: string): string {
+  try {
+    const parts = url.split('/');
+    const filename = parts.filter(Boolean).pop(); // handles trailing slashes
+    if (!filename) return 'Unnamed Card';
+
+    const decoded = decodeURIComponent(filename);
+    const withoutExtension = decoded.replace(/\.(jpg|jpeg|png|webp)$/i, '');
+
+    // Split by common delimiters and capitalize
+    const name = withoutExtension
+      .split(/[-_]+/)
+      .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+      .join(' ')
+      .trim();
+
+    return name || 'Unnamed Card';
+  } catch (err) {
+    return 'Unnamed Card';
+  }
+}
+
+
+function transformCard(cardFromApi: any): Card {
+  const imageUrl = cardFromApi.image;
+  const nameFromImage = imageUrl ? getCardNameFromURL(imageUrl) : '';
+  return {
+    id: cardFromApi.id,
+    name: cardFromApi.name || nameFromImage || "Unnamed Card",
+    issuer: cardFromApi.issuer || cardFromApi.issuing_bank_name || "Unknown Issuer",
+    annualFee: cardFromApi.annual_fee?.toString() || "N/A",
+    rewards: cardFromApi.base_reward_rate || "N/A",
+    eligibility: cardFromApi.employment_status || "N/A",
+    benefits: cardFromApi.other || [],
+    image: cardFromApi.image,
+    rating: cardFromApi.rating || 4, // fallback
+    highlightFeature: cardFromApi.comments_and_description || "",
+    processingFee: cardFromApi.cash_withdrawal_fee || "",
+    interestRate: cardFromApi.interest_rate_apr?.toString() || "",
+    creditLimit: cardFromApi.reward_cap || "",
+    cardNetwork: cardFromApi.card_network,
+    cardType: cardFromApi.card_type,
+    joiningFee: cardFromApi.joining_fee?.toString(),
+    cashback: cardFromApi.online_spends_reward || "",
+    minAge: cardFromApi.minimum_age || 18,
+  };
+}
+
 
 export default function CreditCardComparison() {
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
@@ -166,6 +101,48 @@ export default function CreditCardComparison() {
     minAge: "",
     cashback: ""
   });
+  // const [CARDS, setCARDS] = useState<Card[]>([]);
+  // const [error, setError] = useState<string | null>(null);
+  // const [loading, setLoading] = useState<boolean>(true);
+
+  // useEffect(() => {
+  //   const fetchCards = async () => {
+  //     try {
+  //       const res = await fetch("https://jx9w6qs8-8000.inc1.devtunnels.ms/credit-card");
+  //       console.log("✅ Response object:", res);
+  //       if (!res.ok) {
+  //         throw new Error(`Failed to fetch: ${res.statusText}`);
+  //       }
+  //       const data: Card[] = await res.json();
+  //       console.log("Fetched Cards:", data);
+  //       const transformedCards = data.map(transformCard); // ✅ use the function
+  //       console.log("Fetched Cards:", transformedCards);
+  //       setCARDS(transformedCards);
+  //       // setCARDS(data);
+  //     } catch (err: any) {
+  //       console.error("Error fetching cards:", err.message);
+  //       setError(err.message || "Unknown error");
+  //     } finally {
+  //       setLoading(false);
+  //     }
+  //   };
+
+  //   fetchCards();
+  // }, []);
+  const {
+    data: rawCards,
+    isLoading,
+    isError,
+    error,
+  } = useQuery({
+    queryKey: ["credit-cards"],
+    queryFn: fetchCards,
+  });
+
+  // ✅ Transform data
+  const CARDS: Card[] = rawCards?.map(transformCard) ?? [];
+
+
 
   const toggleCard = (id: number) => {
     setSelectedIds((prev) =>
@@ -265,10 +242,10 @@ export default function CreditCardComparison() {
           <div className="absolute bottom-10 right-20 w-40 h-40 bg-white rounded-full"></div>
           <div className="absolute top-1/2 right-1/4 w-24 h-24 bg-white rounded-full"></div>
         </div>
-        
+
         <div className="max-w-7xl mx-auto text-center relative z-10">
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold mb-4 leading-tight">
-           Compare Credit Cards
+            Compare Credit Cards
           </h1>
           <p className="text-lg md:text-xl text-teal-100 max-w-3xl mx-auto">
             Find the perfect credit card by comparing features, rewards, and benefits
@@ -276,430 +253,416 @@ export default function CreditCardComparison() {
         </div>
       </header>
 
-      <div className="max-w-7xl mx-auto p-4 md:p-6">
-  {/* Search Bar */}
-  <div className="mb-6">
-    <div className="relative">
-      <input
-        type="text"
-        id="search"
-        placeholder="Search by card name or issuer..."
-        className="block w-full pl-10 pr-3 py-4 border border-gray-700 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 text-lg text-gray-900"
-        value={searchQuery}
-        onChange={(e) => setSearchQuery(e.target.value)}
-      />
-      <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-        <svg className="h-5 w-5 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
-          <path fillRule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clipRule="evenodd" />
-        </svg>
-      </div>
-    </div>
-  </div>
-       
-      {/* Search and Filter Section */}
-<div className="mb-8 bg-white rounded-xl shadow-sm p-6">
-  {/* Search Bar */}
- 
+      <div className="max-w-7xl mx-auto p-4 md:p-3">
+        {/* Search Bar */}
+        <div className="mb-6">
+          <div className="relative">
+            <input
+              type="text"
+              id="search"
+              placeholder="Search by card name or issuer..."
+              className="block w-full pl-10 pr-3 py-4 border border-gray-700 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 text-lg text-gray-900"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <svg className="h-5 w-5 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clipRule="evenodd" />
+              </svg>
+            </div>
+          </div>
+        </div>
 
-  {/* Filter Dropdowns */}
-<div className="space-y-4">
-  {/* Quick Filters */}
-  <div className="flex items-center justify-between mb-2">
-    <span className="text-sm font-medium text-gray-700">Filters</span>
-    <button
-      onClick={clearAll}
-      className="text-sm font-medium text-teal-600 hover:text-teal-800"
-    >
-      CLEAR ALL
-    </button>
-  </div>
+        {/* Search and Filter Section */}
+        <div className="mb-8 bg-gradient-to-br from-white to-gray-50 rounded-2xl shadow-md p-6 border border-gray-100">
 
-  {/* Card Categories Section */}
-  <div className="flex flex-wrap gap-6 items-start">
-    {/* Card Types Filter */}
-    <div className="flex flex-col min-w-[200px]">
-      <Disclosure>
-        {({ open }) => (
-          <>
-            <Disclosure.Button className="flex justify-between w-full text-left text-sm font-medium text-gray-700">
-              <span>CARD TYPES</span>
-              <ChevronDownIcon className={`${open ? 'transform rotate-180' : ''} h-5 w-5 text-gray-400`} />
-            </Disclosure.Button>
-            <Disclosure.Panel className="pl-2">
-              <div className="space-y-2">
-                {[
-                  { key: "all", label: "All Cards" },
-                  { key: "premium", label: "Premium Cards" },
-                  { key: "entry", label: "Entry Level" },
-                  { key: "travel", label: "Travel Cards" }
-                ].map(filter => (
-                  <div key={filter.key} className="flex items-center">
-                    <input
-                      type="radio"
-                      id={`filter-${filter.key}`}
-                      name="category-filter"
-                      checked={filterCategory === filter.key}
-                      onChange={() => setFilterCategory(filter.key)}
-                      className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
-                    />
-                    <label htmlFor={`filter-${filter.key}`} className="ml-2 text-sm text-black">
-                      {filter.label}
-                    </label>
-                  </div>
-                ))}
+          {/* Search Bar */}
+
+
+          {/* Filter Dropdowns */}
+          <div className="space-y-4">
+            {/* Quick Filters */}
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-base font-bold text-gray-800 tracking-wide">Filters</h3>
+              <button
+                onClick={clearAll}
+                className="text-sm font-semibold text-teal-600 hover:text-teal-700 hover:underline"
+              >
+                CLEAR ALL
+              </button>
+            </div>
+
+
+            {/* Card Categories Section */}
+            <div className="border-t border-gray-200 pt-4 mt-4"></div>
+            <div className="flex flex-wrap gap-6 items-start">
+              {/* Card Types Filter */}
+              <div className="flex flex-col min-w-[200px]">
+                <Disclosure>
+                  {({ open }) => (
+                    <>
+                      <Disclosure.Button className="flex items-center justify-between w-full text-left text-sm font-semibold text-gray-700 py-1.5 px-2 bg-gray-100 hover:bg-gray-200 rounded-lg">
+                        <span>CARD TYPES</span>
+                        <ChevronDownIcon className={`${open ? 'transform rotate-180' : ''} h-5 w-5 text-gray-400`} />
+                      </Disclosure.Button>
+                      <Disclosure.Panel className="pl-2">
+                        <div className="space-y-2">
+                          {[
+                            { key: "all", label: "All Cards" },
+                            { key: "premium", label: "Premium Cards" },
+                            { key: "entry", label: "Entry Level" },
+                            { key: "travel", label: "Travel Cards" }
+                          ].map(filter => (
+                            <div key={filter.key} className="flex items-center">
+                              <input
+                                type="radio"
+                                id={`filter-${filter.key}`}
+                                name="category-filter"
+                                checked={filterCategory === filter.key}
+                                onChange={() => setFilterCategory(filter.key)}
+                                className="h-4 w-4 text-teal-600 focus:ring-2 focus:ring-teal-400 border-gray-300 rounded-sm"
+                              />
+                              <label htmlFor={`filter-${filter.key}`} className="ml-2 text-sm text-black">
+                                {filter.label}
+                              </label>
+                            </div>
+                          ))}
+                        </div>
+                      </Disclosure.Panel>
+                    </>
+                  )}
+                </Disclosure>
               </div>
-            </Disclosure.Panel>
-          </>
-        )}
-      </Disclosure>
-    </div>
 
-    {/* Bank/Issuer */}
-    <div className="flex flex-col">
-      <Disclosure>
-        {({ open }) => (
-          <>
-            <Disclosure.Button className="flex justify-between w-full text-left text-sm font-medium text-gray-700">
-              <span>BANK/ISSUER</span>
-              <ChevronDownIcon className={`${open ? 'transform rotate-180' : ''} h-5 w-5 text-gray-400`} />
-            </Disclosure.Button>
-            <Disclosure.Panel className="pt-2">
-              <div className="space-y-2">
-                {issuers.map(issuer => (
-                  <div key={issuer} className="flex items-center">
-                    <input
-                      type="checkbox"
-                      id={`issuer-${issuer}`}
-                      checked={filters.issuer === issuer}
-                      onChange={() => handleFilterChange("issuer", filters.issuer === issuer ? "" : issuer)}
-                      className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
-                    />
-                    <label htmlFor={`issuer-${issuer}`} className="ml-3 text-sm text-gray-700">
-                      {issuer}
-                    </label>
-                  </div>
-                ))}
+              {/* Bank/Issuer */}
+              <div className="flex flex-col">
+                <Disclosure>
+                  {({ open }) => (
+                    <>
+                      <Disclosure.Button className="flex items-center justify-between w-full text-left text-sm font-semibold text-gray-700 py-1.5 px-2 bg-gray-100 hover:bg-gray-200 rounded-lg">
+                        <span>BANK/ISSUER</span>
+                        <ChevronDownIcon className={`${open ? 'transform rotate-180' : ''} h-5 w-5 text-gray-400`} />
+                      </Disclosure.Button>
+                      <Disclosure.Panel className="pt-2">
+                        <div className="space-y-2">
+                          {issuers.map(issuer => (
+                            <div key={issuer} className="flex items-center">
+                              <input
+                                type="checkbox"
+                                id={`issuer-${issuer}`}
+                                checked={filters.issuer === issuer}
+                                onChange={() => handleFilterChange("issuer", filters.issuer === issuer ? "" : issuer)}
+                                className="h-4 w-4 text-teal-600 focus:ring-2 focus:ring-teal-400 border-gray-300 rounded-sm"
+                              />
+                              <label htmlFor={`issuer-${issuer}`} className="ml-2 text-sm text-gray-800">
+                                {issuer}
+                              </label>
+                            </div>
+                          ))}
+                        </div>
+                      </Disclosure.Panel>
+                    </>
+                  )}
+                </Disclosure>
               </div>
-            </Disclosure.Panel>
-          </>
-        )}
-      </Disclosure>
-    </div>
-    {/* Card Network */}
-    <div className="flex flex-col">
-      <Disclosure>
-        {({ open }) => (
-          <>
-            <Disclosure.Button className="flex justify-between w-full text-left text-sm font-medium text-gray-700">
-              <span>CARD NETWORK</span>
-              <ChevronDownIcon className={`${open ? 'transform rotate-180' : ''} h-5 w-5 text-gray-400`} />
-            </Disclosure.Button>
-            <Disclosure.Panel className="pt-2">
-              <div className="space-y-2">
-                {cardNetworks.map(network => (
-                  <div key={network} className="flex items-center">
-                    <input
-                      type="checkbox"
-                      id={`network-${network}`}
-                      checked={filters.cardNetwork === network}
-                      onChange={(e) => handleFilterChange("cardNetwork", e.target.checked ? network : null)}
-                      className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
-                    />
-                    <label htmlFor={`network-${network}`} className="ml-3 text-sm text-gray-700">
-                      {network}
-                    </label>
-                  </div>
-                ))}
+              {/* Card Network */}
+              <div className="flex flex-col">
+                <Disclosure>
+                  {({ open }) => (
+                    <>
+                      <Disclosure.Button className="flex items-center justify-between w-full text-left text-sm font-semibold text-gray-700 py-1.5 px-2 bg-gray-100 hover:bg-gray-200 rounded-lg">
+                        <span>CARD NETWORK</span>
+                        <ChevronDownIcon className={`${open ? 'transform rotate-180' : ''} h-5 w-5 text-gray-400`} />
+                      </Disclosure.Button>
+                      <Disclosure.Panel className="pt-2">
+                        <div className="space-y-2">
+                          {cardNetworks.map(network => (
+                            <div key={network} className="flex items-center">
+                              <input
+                                type="checkbox"
+                                id={`network-${network}`}
+                                checked={filters.cardNetwork === network}
+                                onChange={(e) => handleFilterChange("cardNetwork", e.target.checked ? network : null)}
+                                className="h-4 w-4 text-teal-600 focus:ring-2 focus:ring-teal-400 border-gray-300 rounded-sm"
+                              />
+                              <label htmlFor={`network-${network}`} className="ml-2 text-sm text-gray-800">
+                                {network}
+                              </label>
+                            </div>
+                          ))}
+                        </div>
+                      </Disclosure.Panel>
+                    </>
+                  )}
+                </Disclosure>
               </div>
-            </Disclosure.Panel>
-          </>
-        )}
-      </Disclosure>
-    </div>
 
-    {/* Annual Fee */}
-    <div className="flex flex-col">
-      <Disclosure>
-        {({ open }) => (
-          <>
-            <Disclosure.Button className="flex justify-between w-full text-left text-sm font-medium text-gray-700">
-              <span>ANNUAL FEE</span>
-              <ChevronDownIcon className={`${open ? 'transform rotate-180' : ''} h-5 w-5 text-gray-400`} />
-            </Disclosure.Button>
-            <Disclosure.Panel className="pt-2">
-              <div className="space-y-2">
-                {[
-                  { value: "", label: "Any Fee" },
-                  { value: "low", label: "Low (≤ ₹1000)" },
-                  { value: "medium", label: "Medium (₹1001 - ₹5000)" },
-                  { value: "high", label: "High (> ₹5000)" }
-                ].map(option => (
-                  <div key={option.value} className="flex items-center">
-                    <input
-                      type="radio"
-                      id={`fee-${option.value}`}
-                      name="annual-fee"
-                      checked={filters.annualFee === option.value}
-                      onChange={() => handleFilterChange("annualFee", option.value)}
-                      className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
-                    />
-                    <label htmlFor={`fee-${option.value}`} className="ml-3 text-sm text-gray-700">
-                      {option.label}
-                    </label>
-                  </div>
-                ))}
+              {/* Annual Fee */}
+              <div className="flex flex-col">
+                <Disclosure>
+                  {({ open }) => (
+                    <>
+                      <Disclosure.Button className="flex items-center justify-between w-full text-left text-sm font-semibold text-gray-700 py-1.5 px-2 bg-gray-100 hover:bg-gray-200 rounded-lg">
+                        <span>ANNUAL FEE</span>
+                        <ChevronDownIcon className={`${open ? 'transform rotate-180' : ''} h-5 w-5 text-gray-400`} />
+                      </Disclosure.Button>
+                      <Disclosure.Panel className="pt-2">
+                        <div className="space-y-2">
+                          {[
+                            { value: "", label: "Any Fee" },
+                            { value: "low", label: "Low (≤ ₹1000)" },
+                            { value: "medium", label: "Medium (₹1001 - ₹5000)" },
+                            { value: "high", label: "High (> ₹5000)" }
+                          ].map(option => (
+                            <div key={option.value} className="flex items-center">
+                              <input
+                                type="radio"
+                                id={`fee-${option.value}`}
+                                name="annual-fee"
+                                checked={filters.annualFee === option.value}
+                                onChange={() => handleFilterChange("annualFee", option.value)}
+                                className="h-4 w-4 text-teal-600 focus:ring-2 focus:ring-teal-400 border-gray-300 rounded-sm"
+                              />
+                              <label htmlFor={`fee-${option.value}`} className="ml-2 text-sm text-gray-800">
+                                {option.label}
+                              </label>
+                            </div>
+                          ))}
+                        </div>
+                      </Disclosure.Panel>
+                    </>
+                  )}
+                </Disclosure>
               </div>
-            </Disclosure.Panel>
-          </>
-        )}
-      </Disclosure>
-    </div>
 
-    {/* Cashback */}
-    <div className="flex flex-col">
-      <Disclosure>
-        {({ open }) => (
-          <>
-            <Disclosure.Button className="flex justify-between w-full text-left text-sm font-medium text-gray-700">
-              <span>CASHBACK</span>
-              <ChevronDownIcon className={`${open ? 'transform rotate-180' : ''} h-5 w-5 text-gray-400`} />
-            </Disclosure.Button>
-            <Disclosure.Panel className="pt-2">
-              <div className="space-y-2">
-                {[
-                  { value: "", label: "Any Cashback" },
-                  { value: "1%", label: "1% or more" },
-                  { value: "2%", label: "2% or more" },
-                  { value: "5%", label: "5% or more" },
-                  { value: "10%", label: "10% or more" }
-                ].map(option => (
-                  <div key={option.value} className="flex items-center">
-                    <input
-                      type="radio"
-                      id={`cashback-${option.value}`}
-                      name="cashback"
-                      checked={filters.cashback === option.value}
-                      onChange={() => handleFilterChange("cashback", option.value)}
-                      className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
-                    />
-                    <label htmlFor={`cashback-${option.value}`} className="ml-3 text-sm text-gray-700">
-                      {option.label}
-                    </label>
-                  </div>
-                ))}
+              {/* Cashback */}
+              <div className="flex flex-col">
+                <Disclosure>
+                  {({ open }) => (
+                    <>
+                      <Disclosure.Button className="flex items-center justify-between w-full text-left text-sm font-semibold text-gray-700 py-1.5 px-2 bg-gray-100 hover:bg-gray-200 rounded-lg">
+                        <span>CASHBACK</span>
+                        <ChevronDownIcon className={`${open ? 'transform rotate-180' : ''} h-5 w-5 text-gray-400`} />
+                      </Disclosure.Button>
+                      <Disclosure.Panel className="pt-2">
+                        <div className="space-y-2">
+                          {[
+                            { value: "", label: "Any Cashback" },
+                            { value: "1%", label: "1% or more" },
+                            { value: "2%", label: "2% or more" },
+                            { value: "5%", label: "5% or more" },
+                            { value: "10%", label: "10% or more" }
+                          ].map(option => (
+                            <div key={option.value} className="flex items-center">
+                              <input
+                                type="radio"
+                                id={`cashback-${option.value}`}
+                                name="cashback"
+                                checked={filters.cashback === option.value}
+                                onChange={() => handleFilterChange("cashback", option.value)}
+                                className="h-4 w-4 text-teal-600 focus:ring-2 focus:ring-teal-400 border-gray-300 rounded-sm"
+                              />
+                              <label htmlFor={`cashback-${option.value}`} className="ml-2 text-sm text-gray-800">
+                                {option.label}
+                              </label>
+                            </div>
+                          ))}
+                        </div>
+                      </Disclosure.Panel>
+                    </>
+                  )}
+                </Disclosure>
               </div>
-            </Disclosure.Panel>
-          </>
-        )}
-      </Disclosure>
-    </div>
 
-    {/* Age Filter */}
-    <div className="flex flex-col">
-      <Disclosure>
-        {({ open }) => (
-          <>
-            <Disclosure.Button className="flex justify-between w-full text-left text-sm font-medium text-gray-700">
-              <span>AGE</span>
-              <ChevronDownIcon className={`${open ? 'transform rotate-180' : ''} h-5 w-5 text-gray-400`} />
-            </Disclosure.Button>
-            <Disclosure.Panel className="pt-2">
-              <div className="space-y-2">
-                {[
-                  { value: "", label: "Any Age" },
-                  { value: "18-25", label: "18-25" },
-                  { value: "26-35", label: "26-35" },
-                  { value: "36-45", label: "36-45" },
-                  { value: "46+", label: "46 and above" }
-                ].map(option => (
-                  <div key={option.value} className="flex items-center">
-                    <input
-                      type="radio"
-                      id={`age-${option.value}`}
-                      name="age"
-                      checked={filters.age === option.value}
-                      onChange={() => handleFilterChange("age", option.value)}
-                      className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
-                    />
-                    <label htmlFor={`age-${option.value}`} className="ml-3 text-sm text-gray-700">
-                      {option.label}
-                    </label>
-                  </div>
-                ))}
+              {/* Age Filter */}
+              <div className="flex flex-col">
+                <Disclosure>
+                  {({ open }) => (
+                    <>
+                      <Disclosure.Button className="flex items-center justify-between w-full text-left text-sm font-semibold text-gray-700 py-1.5 px-2 bg-gray-100 hover:bg-gray-200 rounded-lg">
+                        <span>AGE</span>
+                        <ChevronDownIcon className={`${open ? 'transform rotate-180' : ''} h-5 w-5 text-gray-400`} />
+                      </Disclosure.Button>
+                      <Disclosure.Panel className="pt-2">
+                        <div className="space-y-2">
+                          {[
+                            { value: "", label: "Any Age" },
+                            { value: "18-25", label: "18-25" },
+                            { value: "26-35", label: "26-35" },
+                            { value: "36-45", label: "36-45" },
+                            { value: "46+", label: "46 and above" }
+                          ].map(option => (
+                            <div key={option.value} className="flex items-center">
+                              <input
+                                type="radio"
+                                id={`age-${option.value}`}
+                                name="age"
+                                checked={filters.age === option.value}
+                                onChange={() => handleFilterChange("age", option.value)}
+                                className="h-4 w-4 text-teal-600 focus:ring-2 focus:ring-teal-400 border-gray-300 rounded-sm"
+                              />
+                              <label htmlFor={`age-${option.value}`} className="ml-2 text-sm text-gray-800">
+                                {option.label}
+                              </label>
+                            </div>
+                          ))}
+                        </div>
+                      </Disclosure.Panel>
+                    </>
+                  )}
+                </Disclosure>
               </div>
-            </Disclosure.Panel>
-          </>
-        )}
-      </Disclosure>
-    </div>
 
-    {/* Eligibility Filter */}
-    <div className="flex flex-col">
-      <Disclosure>
-        {({ open }) => (
-          <>
-            <Disclosure.Button className="flex justify-between w-full text-left text-sm font-medium text-gray-700">
-              <span>ELIGIBILITY</span>
-              <ChevronDownIcon className={`${open ? 'transform rotate-180' : ''} h-5 w-5 text-gray-400`} />
-            </Disclosure.Button>
-            <Disclosure.Panel className="pt-2">
-              <div className="space-y-2">
-                {[
-                  { value: "", label: "Any Eligibility" },
-                  { value: "employed", label: "Employed" },
-                  { value: "self-employed", label: "Self-Employed" },
-                  { value: "student", label: "Student" }
-                ].map(option => (
-                  <div key={option.value} className="flex items-center">
-                    <input
-                      type="radio"
-                      id={`eligibility-${option.value}`}
-                      name="eligibility"
-                      checked={filters.eligibility === option.value}
-                      onChange={() => handleFilterChange("eligibility", option.value)}
-                      className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
-                    />
-                    <label htmlFor={`eligibility-${option.value}`} className="ml-3 text-sm text-gray-700">
-                      {option.label}
-                    </label>
-                  </div>
-                ))}
+              {/* Eligibility Filter */}
+              <div className="flex flex-col">
+                <Disclosure>
+                  {({ open }) => (
+                    <>
+                      <Disclosure.Button className="flex items-center justify-between w-full text-left text-sm font-semibold text-gray-700 py-1.5 px-2 bg-gray-100 hover:bg-gray-200 rounded-lg">
+                        <span>ELIGIBILITY</span>
+                        <ChevronDownIcon className={`${open ? 'transform rotate-180' : ''} h-5 w-5 text-gray-400`} />
+                      </Disclosure.Button>
+                      <Disclosure.Panel className="pt-2">
+                        <div className="space-y-2">
+                          {[
+                            { value: "", label: "Any Eligibility" },
+                            { value: "employed", label: "Employed" },
+                            { value: "self-employed", label: "Self-Employed" },
+                            { value: "student", label: "Student" }
+                          ].map(option => (
+                            <div key={option.value} className="flex items-center">
+                              <input
+                                type="radio"
+                                id={`eligibility-${option.value}`}
+                                name="eligibility"
+                                checked={filters.eligibility === option.value}
+                                onChange={() => handleFilterChange("eligibility", option.value)}
+                                className="h-4 w-4 text-teal-600 focus:ring-2 focus:ring-teal-400 border-gray-300 rounded-sm"
+                              />
+                              <label htmlFor={`eligibility-${option.value}`} className="ml-2 text-sm text-gray-800">
+                                {option.label}
+                              </label>
+                            </div>
+                          ))}
+                        </div>
+                      </Disclosure.Panel>
+                    </>
+                  )}
+                </Disclosure>
               </div>
-            </Disclosure.Panel>
-          </>
-        )}
-      </Disclosure>
-    </div>
-  </div>
-</div>
+            </div>
+          </div>
 
-</div>
+        </div>
         {/* Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
-          {filteredCards.map((card) => (
-            <article
-              key={card.id}
-              className={`bg-white border rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden transform hover:-translate-y-1 ${
-                selectedIds.includes(card.id)
-                  ? "border-blue-500 ring-2 ring-blue-100 shadow-lg"
-                  : "border-gray-200"
-              }`}
-            >
-              <div className="p-6 border-b border-gray-100">
-                {card.highlightFeature && (
-                  <div className="inline-block bg-gradient-to-r from-green-400 to-blue-500 text-white text-xs font-semibold px-3 py-1 rounded-full mb-3">
-                    {card.highlightFeature}
-                  </div>
-                )}
-
-                <div className="h-16 mb-4 flex items-center justify-center">
-                  <div className="w-24 h-12 bg-gradient-to-r from-blue-600 to-purple-600 rounded-lg flex items-center justify-center text-white text-xs font-bold shadow-md">
+        {isLoading ? (
+          <LoadingSpinner label="Loading credit cards..." />
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
+            {filteredCards.map((card) => (
+              <article
+                key={card.id}
+                className={`bg-white rounded-2xl border border-gray-200 shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden text-sm ${selectedIds.includes(card.id)
+                  ? "ring-2 ring-blue-300"
+                  : ""
+                  }`}
+              >
+                {/* Header Image Section */}
+                <div className="relative w-full h-28 bg-gradient-to-r from-blue-50 to-purple-50 flex items-center justify-center">
+                  <img
+                    src={card.image}
+                    alt={`${card.name} image`}
+                    className="h-20 object-contain"
+                  />
+                  <div className="absolute top-2 right-2 px-2 py-1 rounded-md bg-gradient-to-r from-blue-600 to-purple-600 text-white text-[10px] font-semibold shadow-sm">
                     {card.issuer}
                   </div>
                 </div>
 
-                <h2 className="text-xl font-bold text-gray-800 mb-2 leading-tight">{card.name}</h2>
+                {/* Info Section */}
+                <div className="p-4 space-y-2 border-b border-gray-100">
+                  {card.highlightFeature && (
+                    <div className="inline-block bg-green-100 text-green-800 text-xs font-medium px-2 py-1 rounded-full">
+                      {card.highlightFeature}
+                    </div>
+                  )}
 
-                {card.rating && (
-                  <div className="flex items-center gap-2 mb-3">
-                    <div className="flex">{renderStars(card.rating)}</div>
-                    <span className="text-gray-700 text-sm font-medium">{card.rating}</span>
+                  <h2 className="text-base font-semibold text-gray-800 leading-snug">{card.name}</h2>
+
+                  {card.rating && (
+                    <div className="flex items-center gap-2">
+                      <div className="flex">{renderStars(card.rating)}</div>
+                      <span className="text-gray-600 text-xs font-medium">{card.rating}</span>
+                    </div>
+                  )}
+                </div>
+
+                {/* Summary Info */}
+                <div className="px-4 py-3 space-y-2">
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-500">Annual Fee:</span>
+                    <span className="font-semibold text-gray-800">{card.annualFee}</span>
                   </div>
-                )}
-              </div>
-
-              <div className="p-6">
-                <div className="space-y-3">
-                  <div className="flex justify-between items-center">
-                    <span className="text-gray-600 font-medium">Annual Fee:</span>
-                    <span className="text-gray-800 font-bold text-lg">{card.annualFee}</span>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-500">Credit Limit:</span>
+                    <span className="font-semibold text-gray-800">{card.creditLimit}</span>
                   </div>
-
-                  <div className="flex justify-between items-center">
-                    <span className="text-gray-600 font-medium">Credit Limit:</span>
-                    <span className="text-gray-800 font-semibold">{card.creditLimit}</span>
-                  </div>
-
-                  <div className="flex justify-between items-center">
-                    <span className="text-gray-600 font-medium">Rewards:</span>
-                    <span className="text-gray-800 text-sm">{card.rewards}</span>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-500">Rewards:</span>
+                    <span className="text-gray-700">{card.rewards}</span>
                   </div>
                 </div>
 
-                <div className="mt-4">
+                {/* Expandable Details */}
+                <div className="px-4 pb-3">
                   <button
                     onClick={() => toggleExpand(card.id)}
-                    className="text-blue-600 hover:text-blue-800 text-sm font-semibold flex items-center gap-1 transition-colors"
+                    className="text-blue-600 hover:text-blue-800 text-sm font-medium flex items-center gap-1"
                     aria-expanded={expandedCard === card.id}
                     aria-controls={`card-details-${card.id}`}
                   >
                     {expandedCard === card.id ? "Hide Details" : "View Details"}
-                    <span className={`transform transition-transform ${expandedCard === card.id ? 'rotate-180' : ''}`}>
-                      ▼
-                    </span>
+                    <span className={`transform transition-transform ${expandedCard === card.id ? 'rotate-180' : ''}`}>▼</span>
                   </button>
 
                   {expandedCard === card.id && (
-                    <div id={`card-details-${card.id}`} className="mt-4 space-y-3 border-t border-gray-100 pt-4">
+                    <div id={`card-details-${card.id}`} className="mt-3 pt-3 space-y-2 border-t border-gray-100 text-sm text-gray-700">
+                      <div><strong>Processing Fee:</strong> {card.processingFee}</div>
+                      <div><strong>Interest Rate:</strong> {card.interestRate}</div>
+                      <div><strong>Eligibility:</strong> {card.eligibility}</div>
+                      <div><strong>Card Network:</strong> {card.cardNetwork}</div>
+                      <div><strong>Cashback:</strong> {card.cashback || "N/A"}</div>
                       <div>
-                        <span className="text-gray-600 font-medium block mb-1">Processing Fee:</span>
-                        <span className="text-gray-800 text-sm">{card.processingFee}</span>
-                      </div>
-
-                      <div>
-                        <span className="text-gray-600 font-medium block mb-1">Interest Rate:</span>
-                        <span className="text-gray-800 text-sm">{card.interestRate}</span>
-                      </div>
-
-                      <div>
-                        <span className="text-gray-600 font-medium block mb-1">Eligibility:</span>
-                        <span className="text-gray-800 text-sm">{card.eligibility}</span>
-                      </div>
-
-                      <div>
-                        <span className="text-gray-600 font-medium block mb-1">Card Network:</span>
-                        <span className="text-gray-800 text-sm">{card.cardNetwork}</span>
-                      </div>
-
-                      <div>
-                        <span className="text-gray-600 font-medium block mb-1">Cashback:</span>
-                        <span className="text-gray-800 text-sm">{card.cashback || "N/A"}</span>
-                      </div>
-
-                      <div>
-                        <span className="text-gray-600 font-medium block mb-2">Key Benefits:</span>
-                        <div className="grid grid-cols-1 gap-1">
+                        <strong>Key Benefits:</strong>
+                        <ul className="mt-1 list-disc list-inside space-y-1">
                           {card.benefits.map((benefit, idx) => (
-                            <div key={idx} className="flex items-start gap-2">
-                              <span className="text-green-500 text-sm mt-0.5">✓</span>
-                              <span className="text-gray-800 text-sm">{benefit}</span>
-                            </div>
+                            <li key={idx}>{benefit}</li>
                           ))}
-                        </div>
+                        </ul>
                       </div>
                     </div>
                   )}
                 </div>
-              </div>
 
-              <div className="p-6 pt-0">
-                <button
-                  onClick={() => toggleCard(card.id)}
-                  disabled={selectedIds.length >= maxCompare && !selectedIds.includes(card.id)}
-                  className={`w-full py-3 rounded-lg font-semibold transition-all duration-200 ${
-                    selectedIds.includes(card.id)
-                      ? "bg-gradient-to-r from-red-500 to-pink-600 text-white hover:from-red-600 hover:to-pink-700 shadow-md"
+                {/* Compare Button */}
+                <div className="px-4 pb-4 pt-2">
+                  <button
+                    onClick={() => toggleCard(card.id)}
+                    disabled={selectedIds.length >= maxCompare && !selectedIds.includes(card.id)}
+                    className={`w-full py-2 rounded-lg font-medium transition-all duration-200 ${selectedIds.includes(card.id)
+                      ? "bg-gradient-to-r from-red-500 to-pink-600 text-white hover:from-red-600 hover:to-pink-700"
                       : selectedIds.length >= maxCompare
-                      ? "bg-gray-200 text-gray-400 cursor-not-allowed"
-                      : "bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-700 hover:to-indigo-700 shadow-md"
-                  }`}
-                >
-                  {selectedIds.includes(card.id) ? "Remove from Comparison" : "Add to Compare"}
-                </button>
-              </div>
-            </article>
-          ))}
-        </div>
+                        ? "bg-gray-200 text-gray-400 cursor-not-allowed"
+                        : "bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-700 hover:to-indigo-700"
+                      }`}
+                  >
+                    {selectedIds.includes(card.id) ? "Remove from Comparison" : "Add to Compare"}
+                  </button>
+                </div>
+              </article>
+
+            ))}
+          </div>)}
 
         {/* Empty State when no cards match filters */}
         {filteredCards.length === 0 && (
@@ -726,7 +689,7 @@ export default function CreditCardComparison() {
         {selectedCards.length > 0 && (
           <section aria-labelledby="comparison-results" className="mb-10">
             <div className="bg-white rounded-xl shadow-lg overflow-hidden">
-              <div className="bg-gradient-to-r from-teal-400 to-blue-600 text-white p-6">
+              <div className="bg-gradient-to-r from-teal-400 to-blue-600 text-white p-3">
                 <h2 id="comparison-results" className="text-2xl font-bold">
                   Side-by-Side Comparison
                 </h2>

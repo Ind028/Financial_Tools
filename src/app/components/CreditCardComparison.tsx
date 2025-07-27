@@ -2,7 +2,7 @@
 
 import { Disclosure } from '@headlessui/react';
 import { ChevronDownIcon } from '@heroicons/react/20/solid';
-import { useState } from "react";
+import { useState, useRef } from "react";
 
 type Card = {
   id: number;
@@ -253,6 +253,15 @@ export default function CreditCardComparison() {
       stars.push(<span key={i + 10} className="text-gray-300">☆</span>);
     }
     return stars;
+  };
+
+  // Ref for comparison section
+  const comparisonRef = useRef<HTMLDivElement>(null);
+
+  const handleSeeComparison = () => {
+    if (comparisonRef.current) {
+      comparisonRef.current.scrollIntoView({ behavior: 'smooth' });
+    }
   };
 
   return (
@@ -621,6 +630,11 @@ export default function CreditCardComparison() {
                   </div>
 
                   <div className="flex justify-between items-center">
+                    <span className="text-gray-600 font-medium">Eligibility:</span>
+                    <span className="text-gray-800 text-sm">{card.eligibility}</span>
+                  </div>
+
+                  <div className="flex justify-between items-center">
                     <span className="text-gray-600 font-medium">Rewards:</span>
                     <span className="text-gray-800 text-sm">{card.rewards}</span>
                   </div>
@@ -651,10 +665,7 @@ export default function CreditCardComparison() {
                         <span className="text-gray-800 text-sm">{card.interestRate}</span>
                       </div>
 
-                      <div>
-                        <span className="text-gray-600 font-medium block mb-1">Eligibility:</span>
-                        <span className="text-gray-800 text-sm">{card.eligibility}</span>
-                      </div>
+
 
                       <div>
                         <span className="text-gray-600 font-medium block mb-1">Card Network:</span>
@@ -724,7 +735,19 @@ export default function CreditCardComparison() {
 
         {/* Comparison Table */}
         {selectedCards.length > 0 && (
-          <section aria-labelledby="comparison-results" className="mb-10">
+          <section aria-labelledby="comparison-results" className="mb-10" ref={comparisonRef}>
+      {/* Floating See Comparison Button */}
+      {selectedCards.length >= 2 && (
+        <button
+          onClick={handleSeeComparison}
+          className="fixed bottom-8 right-8 z-50 bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-6 py-3 rounded-full shadow-lg font-bold text-lg hover:from-blue-700 hover:to-indigo-700 transition-all duration-200 flex items-center gap-2 animate-bounce"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-6 h-6">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+          See Comparison
+        </button>
+      )}
             <div className="bg-white rounded-xl shadow-lg overflow-hidden">
               <div className="bg-gradient-to-r from-teal-400 to-blue-600 text-white p-6">
                 <h2 id="comparison-results" className="text-2xl font-bold">

@@ -690,13 +690,7 @@ export default function LoanEligibilityPage() {
         <LoanEligibilityCalculator config={currentConfig} />
       </main>
       
-      <footer className="bg-gray-800 text-white py-8 mt-16">
-        <div className="max-w-7xl mx-auto px-6 text-center">
-          <p className="text-gray-400">
-            © 2024 Loan Eligibility Calculator. Check your loan eligibility instantly and plan your finances better.
-          </p>
-        </div>
-      </footer>
+      
     </div>
   );
 }

@@ -1,7 +1,16 @@
 "use client";
 import { useState, useEffect } from "react";
 import { PieChart, Pie, Cell, ResponsiveContainer, Legend, PieLabelRenderProps } from "recharts";
-
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  Tooltip,
+  CartesianGrid,
+  ComposedChart,
+  Line,
+} from "recharts";
 const COLORS = ["#0088FE", "#00C49F"];
 const RADIAN = Math.PI / 180;
 
@@ -9,9 +18,15 @@ type ChartData = {
   name: string;
   value: number;
 };
-
 type AmortizationRow = {
   month: number;
+  principal: number;
+  interest: number;
+  balance: number;
+};
+
+type YearlyData = {
+  year: string;
   principal: number;
   interest: number;
   balance: number;
@@ -28,6 +43,7 @@ export default function PersonalLoanEmiCalculator() {
   const [totalInterest, setTotalInterest] = useState<number>(0);
   const [chartData, setChartData] = useState<ChartData[]>([]);
   const [amortizationSchedule, setAmortizationSchedule] = useState<AmortizationRow[]>([]);
+  const [yearlyData, setYearlyData] = useState<YearlyData[]>([]);
   const [showSchedule, setShowSchedule] = useState<boolean>(true);
 
   const formatINR = (value: number): string => {
@@ -57,7 +73,14 @@ export default function PersonalLoanEmiCalculator() {
       { name: "Interest", value: interest },
     ]);
 
-    generateAmortizationSchedule(principal, monthlyRate, tenureMonths, emiValue);
+    const { displaySchedule, yearlyBreakdown } = generateAmortizationSchedule(
+      principal,
+      monthlyRate,
+      tenureMonths,
+      emiValue
+    );
+    setAmortizationSchedule(displaySchedule);
+    setYearlyData(yearlyBreakdown);
   }, [loanAmount, interestRate, loanTenureYears, loanTenureMonths]);
 
   const generateAmortizationSchedule = (
@@ -67,24 +90,52 @@ export default function PersonalLoanEmiCalculator() {
     emiValue: number
   ) => {
     let balance = principal;
-    const schedule: AmortizationRow[] = [];
+    const fullSchedule: AmortizationRow[] = [];
+    const displaySchedule: AmortizationRow[] = [];
+    const yearlyBreakdown: YearlyData[] = [];
+    let yearlyPrincipal = 0;
+    let yearlyInterest = 0;
 
     for (let month = 1; month <= tenureMonths; month++) {
       const interestPayment = balance * monthlyRate;
       const principalPayment = emiValue - interestPayment;
       balance -= principalPayment;
 
+      yearlyPrincipal += principalPayment;
+      yearlyInterest += interestPayment;
+
+      // Record every month for full schedule
+      fullSchedule.push({
+        month,
+        principal: principalPayment,
+        interest: interestPayment,
+        balance: Math.max(balance, 0),
+      });
+
+      // Create display schedule (first month, last month, and every 6 months)
       if (month === 1 || month === tenureMonths || month % 6 === 0) {
-        schedule.push({
+        displaySchedule.push({
           month,
           principal: principalPayment,
           interest: interestPayment,
           balance: Math.max(balance, 0),
         });
       }
+
+      // Create yearly breakdown
+      if (month % 12 === 0 || month === tenureMonths) {
+        yearlyBreakdown.push({
+          year: `Year ${Math.ceil(month / 12)}`,
+          principal: yearlyPrincipal,
+          interest: yearlyInterest,
+          balance: Math.max(balance, 0),
+        });
+        yearlyPrincipal = 0;
+        yearlyInterest = 0;
+      }
     }
 
-    setAmortizationSchedule(schedule);
+    return { fullSchedule, displaySchedule, yearlyBreakdown };
   };
 
   const renderCustomizedLabel = ({
@@ -235,6 +286,67 @@ export default function PersonalLoanEmiCalculator() {
           </div>
         </div>
 
+        {/* Payment Schedule Overview */}
+        <div className="bg-white rounded-xl shadow-lg p-6 mb-8">
+          <h2 className="text-xl font-semibold text-black mb-6">Payment Schedule Overview</h2>
+          <div className="h-96">
+            <ResponsiveContainer width="100%" height="100%">
+              <ComposedChart data={yearlyData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis 
+                  dataKey="year" 
+                  tick={{ fontSize: 12 }}
+                  angle={-45}
+                  textAnchor="end"
+                  height={80}
+                />
+                <YAxis 
+                  yAxisId="left" 
+                  orientation="left"
+                  tick={{ fontSize: 12 }}
+                  tickFormatter={(value) => `₹${(value/100000).toFixed(0)}L`}
+                />
+                <YAxis 
+                  yAxisId="right" 
+                  orientation="right"
+                  tick={{ fontSize: 12 }}
+                  tickFormatter={(value) => `₹${(value/100000).toFixed(0)}L`}
+                />
+                <Tooltip 
+                  formatter={(value, name) => [formatINR(Number(value)), name]}
+                  labelStyle={{ color: '#000' }}
+                />
+                <Legend />
+                <Bar 
+                  yAxisId="left" 
+                  dataKey="principal" 
+                  stackId="a" 
+                  fill="#0088FE" 
+                  name="Principal Payment"
+                  radius={[0, 0, 0, 0]}
+                />
+                <Bar 
+                  yAxisId="left" 
+                  dataKey="interest" 
+                  stackId="a" 
+                  fill="#00C49F" 
+                  name="Interest Payment"
+                  radius={[4, 4, 0, 0]}
+                />
+                <Line 
+                  yAxisId="right" 
+                  type="monotone" 
+                  dataKey="balance" 
+                  stroke="#1e40af" 
+                  strokeWidth={3}
+                  dot={{ fill: '#1e40af', strokeWidth: 2, r: 4 }}
+                  name="Outstanding Balance"
+                />
+              </ComposedChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
         {/* Amortization Schedule */}
         <div className="bg-white rounded-xl shadow-lg p-6 mb-8">
           <div className="flex justify-between items-center mb-4">
@@ -270,55 +382,6 @@ export default function PersonalLoanEmiCalculator() {
               </table>
             </div>
           )}
-        </div>
-
-        {/* Info Section */}
-        <div className="bg-white rounded-xl shadow-lg p-6">
-          <h2 className="text-xl md:text-2xl font-bold text-gray-900 mb-4">What is a Personal Loan EMI?</h2>
-          <div className="prose prose-gray max-w-none text-gray-800">
-            <p className="mb-4">
-              A Personal Loan EMI (Equated Monthly Installment) is the fixed payment amount you make each month to repay your personal loan. Unlike secured loans, personal loans are unsecured and typically have higher interest rates.
-            </p>
-            <p className="mb-4">
-              This calculator helps you estimate your monthly payments, understand the total interest cost, and plan your finances for various needs like medical emergencies, weddings, travel, or debt consolidation.
-            </p>
-            <div className="grid md:grid-cols-2 gap-6 mt-6">
-              <div className="bg-purple-50 p-4 rounded-lg">
-                <h3 className="font-semibold text-lg mb-3 text-gray-900">Key Features</h3>
-                <ul className="space-y-2">
-                  <li className="flex items-start">
-                    <span className="inline-block w-6 h-6 bg-purple-100 text-purple-600 rounded-full flex items-center justify-center mr-2">✓</span>
-                    <span>No collateral required</span>
-                  </li>
-                  <li className="flex items-start">
-                    <span className="inline-block w-6 h-6 bg-purple-100 text-purple-600 rounded-full flex items-center justify-center mr-2">✓</span>
-                    <span>Quick approval and disbursal</span>
-                  </li>
-                  <li className="flex items-start">
-                    <span className="inline-block w-6 h-6 bg-purple-100 text-purple-600 rounded-full flex items-center justify-center mr-2">✓</span>
-                    <span>Flexible repayment tenure</span>
-                  </li>
-                </ul>
-              </div>
-              <div className="bg-blue-50 p-4 rounded-lg">
-                <h3 className="font-semibold text-lg mb-3 text-gray-900">Tips to Reduce EMI</h3>
-                <ul className="space-y-2">
-                  <li className="flex items-start">
-                    <span className="inline-block w-6 h-6 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mr-2">1</span>
-                    <span>Opt for a longer tenure to lower monthly payments</span>
-                  </li>
-                  <li className="flex items-start">
-                    <span className="inline-block w-6 h-6 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mr-2">2</span>
-                    <span>Improve your credit score for better interest rates</span>
-                  </li>
-                  <li className="flex items-start">
-                    <span className="inline-block w-6 h-6 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mr-2">3</span>
-                    <span>Compare offers from multiple lenders</span>
-                  </li>
-                </ul>
-              </div>
-            </div>
-          </div>
         </div>
       </div>
     </div>

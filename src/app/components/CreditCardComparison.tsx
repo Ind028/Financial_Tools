@@ -5,7 +5,6 @@ import { ChevronDownIcon } from '@heroicons/react/20/solid';
 import { useState, useRef, useEffect } from "react";
 import { useQuery } from '@tanstack/react-query';
 import { fetchCards } from '@/lib/api';
-
 type Card = {
   id: number;
   name: string;
@@ -26,9 +25,6 @@ type Card = {
   cashback?: string;
   minAge?: number;
 };
-
-
-
 const FEATURES = [
   { key: "issuer", label: "Bank/Issuer" },
   { key: "annualFee", label: "Annual Fee" },
@@ -713,7 +709,7 @@ export default function CreditCardComparison() {
         </button>
       )}
             <div className="bg-white rounded-xl shadow-lg overflow-hidden">
-              <div className="bg-gradient-to-r from-teal-400 to-blue-600 text-white p-3">
+              <div className="bg-gradient-to-r from-teal-700 via-blue-700 to-teal-600 text-white p-3">
                 <h2 id="comparison-results" className="text-2xl font-bold">
                   Side-by-Side Comparison
                 </h2>
@@ -783,7 +779,6 @@ export default function CreditCardComparison() {
             </div>
           </section>
         )}
-
         {/* Empty State for comparison */}
         {selectedCards.length === 0 && filteredCards.length > 0 && (
           <div className="text-center py-12 bg-white rounded-xl shadow-sm">

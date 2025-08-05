@@ -783,7 +783,7 @@ const CreditCardRecommender = () => {
                   <select
                     value={formData.city_tier}
                     onChange={(e) => updateFormData('city_tier', e.target.value)}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
+                    className="w-full px-4 py-3 block font-bold text-gray-800 mb-3 border border-gray-1000 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all block font-bold text-gray-800 mb-3"
                   >
                     <option value="">Select city tier</option>
                     <option value="tier-1">Tier 1 (Metro)</option>
@@ -797,7 +797,7 @@ const CreditCardRecommender = () => {
                   <select
                     value={formData.family_members}
                     onChange={(e) => updateFormData('family_members', e.target.value)}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
+                    className="w-full px-4 py-3 block font-bold text-gray-800 mb-3 border border-gray-1000 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all block font-bold text-gray-800 mb-3"
                   >
                     <option value="">Select number</option>
                     <option value="1">Single</option>
@@ -812,7 +812,7 @@ const CreditCardRecommender = () => {
                   <select
                     value={formData.owns_vehicle}
                     onChange={(e) => updateFormData('owns_vehicle', e.target.value)}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
+                    className="w-full px-4 py-3 block font-bold text-gray-800 mb-3 border border-gray-1000 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all block font-bold text-gray-800 mb-3"
                   >
                     <option value="">Select option</option>
                     <option value="car">Own a Car</option>
@@ -827,7 +827,7 @@ const CreditCardRecommender = () => {
                   <select
                     value={formData.home_ownership}
                     onChange={(e) => updateFormData('home_ownership', e.target.value)}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
+                    className="w-full px-4 py-3 block font-bold text-gray-800 mb-3 border border-gray-1000 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all block font-bold text-gray-800 mb-3"
                   >
                     <option value="">Select option</option>
                     <option value="owned">Own Home</option>

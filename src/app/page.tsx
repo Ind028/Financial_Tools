@@ -2,7 +2,7 @@
 
 import React from 'react';
 import {
-  Home,
+ Home,
   Briefcase,
   TrendingUp,
   LandPlot,
@@ -16,7 +16,27 @@ import {
   Calculator,
   BarChart2,
   Shield,
-  Percent
+  Percent,
+  CreditCard,
+  Receipt,
+  Target,
+  DollarSign,
+  TrendingDown,
+  Calendar,
+  Users,
+  Plane,
+  Heart,
+  BookOpen,
+  Building2,
+  X,
+  Settings,
+  ChevronDown,
+  Plus,
+  Minus,
+    Building,
+  UserCheck,
+  Landmark,
+  Gift,
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
@@ -26,51 +46,21 @@ interface Calculator {
   title: string;
   description: string;
   link: string;
-  category: 'loans' | 'investments' | 'savings' | 'business';
+category: 'loans' | 'investments' | 'savings' | 'business' | 'tax' | 'planning' | 'tools';
 }
 
 // Data for the financial calculators
 const calculators: Calculator[] = [
   {
-    id: 'home-loan-emi',
-    icon: Home,
-    title: 'Home Loan EMI Calculator',
-    description: 'Calculate monthly EMI for purchasing a house with detailed amortization',
-    link: '/calculators/home-loan-emi',
+    id: 'loan-emi',
+    icon: HandCoins,
+    title: 'Loan EMI Calculator',
+    description: 'Calculate monthly EMI for home loans with extra payment and rate change options',
+    link: '/calculators/loan-emi',
     category: 'loans'
   },
-  {
-    id: 'personal-loan-emi',
-    icon: Briefcase,
-    title: 'Personal Loan EMI Calculator',
-    description: 'Estimate repayment for personal loans with flexible tenure options',
-    link: '/calculators/personal-loan-emi',
-    category: 'loans'
-  },
-  {
-    id: 'sip-investment',
-    icon: TrendingUp,
-    title: 'SIP Investment Calculator',
-    description: 'Project returns from Systematic Investment Plans with inflation adjustment',
-    link: '/calculators/sip-investment',
-    category: 'investments'
-  },
-  {
-    id: 'fixed-deposit-interest',
-    icon: LandPlot,
-    title: 'Fixed Deposit Calculator',
-    description: 'Compute interest earned on fixed deposits with tax implications',
-    link: '/calculators/fixed-deposit-interest',
-    category: 'savings'
-  },
-  {
-    id: 'car-loan-emi',
-    icon: Car,
-    title: 'Car Loan EMI Calculator',
-    description: 'Determine EMI for car financing with down payment options',
-    link: '/calculators/car-loan-emi',
-    category: 'loans'
-  },
+
+ 
   {
     id: 'gold-loan-eligibility',
     icon: CircleDollarSign,
@@ -80,22 +70,6 @@ const calculators: Calculator[] = [
     category: 'loans'
   },
   {
-    id: 'education-loan-emi',
-    icon: GraduationCap,
-    title: 'Education Loan Calculator',
-    description: 'Plan student loan repayments with moratorium period options',
-    link: '/calculators/education-loan-emi',
-    category: 'loans'
-  },
-  {
-    id: 'recurring-deposit',
-    icon: PiggyBank,
-    title: 'Recurring Deposit Calculator',
-    description: 'Calculate maturity amount and interest on RD savings with premature withdrawal options',
-    link: '/calculators/recurring-deposit',
-    category: 'savings'
-  },
-  {
     id: 'mudra-loan-emi',
     icon: HandCoins,
     title: 'Mudra Loan Calculator',
@@ -103,20 +77,98 @@ const calculators: Calculator[] = [
     link: '/calculators/mudra-loan-emi',
     category: 'business'
   },
+  
+  // New Loan Calculators
   {
-    id: 'retirement-planning',
-    icon: Shield,
-    title: 'Retirement Planner',
-    description: 'Project your retirement corpus needs based on current savings',
-    link: '/calculators/retirement-planning',
+    id: 'corporate-car-lease',
+    icon: Building,
+    title: 'Corporate Car Lease Calculator',
+    description: 'Calculate lease costs with taxation benefits and input tax credit advantages',
+    link: '/calculators/corporate-car-lease',
+    category: 'business'
+  },
+  {
+    id: 'loan-eligibility',
+    icon: UserCheck,
+    title: 'Loan Eligibility Calculator',
+    description: 'Check your maximum eligible loan amount based on income and expenses',
+    link: '/calculators/loan-eligibility',
+    category: 'loans'
+  },
+ 
+
+  {
+    id: 'rent-vs-buy',
+    icon: Home,
+    title: 'Rent vs Buy Calculator',
+    description: 'Compare the financial benefits of renting versus buying a home',
+    link: '/calculators/rent-vs-buy',
+    category: 'planning'
+  },
+  {
+    id: 'credit-card-payoff',
+    icon: CreditCard,
+    title: 'Credit Card Payoff Calculator',
+    description: 'Plan your credit card debt payoff strategy with minimum payments',
+    link: '/calculators/credit-card-payoff',
+    category: 'loans'
+  },
+  {
+    id: 'car-affordability',
+    icon: Car,
+    title: 'Car Affordability Calculator',
+    description: 'Determine how much car you can afford based on your budget',
+    link: '/calculators/car-affordability',
+    category: 'planning'
+  },
+  {
+    id: 'home-affordability',
+    icon: Home,
+    title: 'Home Affordability Calculator',
+    description: 'Calculate the maximum home price you can afford with your income',
+    link: '/calculators/home-affordability',
+    category: 'planning'
+  },
+
+  // Investment & Savings Calculators
+  {
+    id: 'sip-investment',
+    icon: TrendingUp,
+    title: 'SIP Investment Calculator',
+    description: 'Project returns from Systematic Investment Plans with inflation adjustment',
+    link: '/calculators/sip-investment',
     category: 'investments'
   },
   {
-    id: 'tax-calculator',
-    icon: Percent,
-    title: 'Income Tax Calculator',
-    description: 'Estimate your tax liability with all deductions and exemptions',
-    link: '/calculators/tax-calculator',
+    id: 'swp-calculator',
+    icon: TrendingDown,
+    title: 'SWP Calculator',
+    description: 'Calculate Systematic Withdrawal Plan returns and duration',
+    link: '/calculators/swp-calculator',
+    category: 'investments'
+  },
+  {
+    id: 'fixed-deposit-interest',
+    icon: LandPlot,
+    title: 'Fixed Deposit Calculator',
+    description: 'Compute interest earned on FDs with compounding frequency options',
+    link: '/calculators/fixed-deposit-interest',
+    category: 'savings'
+  },
+  {
+    id: 'recurring-deposit',
+    icon: PiggyBank,
+    title: 'Recurring Deposit Calculator',
+    description: 'Calculate RD maturity with step-up facility and premature withdrawal options',
+    link: '/calculators/recurring-deposit',
+    category: 'savings'
+  },
+  {
+    id: 'post-office-schemes',
+    icon: Landmark,
+    title: 'Post Office Schemes Calculator',
+    description: 'Calculate returns from all post office savings schemes and deposits',
+    link: '/calculators/post-office-schemes',
     category: 'savings'
   },
   {
@@ -126,7 +178,100 @@ const calculators: Calculator[] = [
     description: 'Visualize how your investments grow over time with compounding',
     link: '/calculators/compound-interest',
     category: 'investments'
-  }
+  },
+  {
+    id: 'retirement-planning',
+    icon: Shield,
+    title: 'Retirement Planning Calculator',
+    description: 'Project your retirement corpus needs based on current savings',
+    link: '/calculators/retirement-planning',
+    category: 'planning'
+  },
+  {
+    id: 'gratuity-calculator',
+    icon: Gift,
+    title: 'Gratuity Calculator',
+    description: 'Calculate gratuity amount based on salary and years of service',
+    link: '/calculators/gratuity-calculator',
+    category: 'planning'
+  },
+  {
+    id: 'pension-calculator',
+    icon: Calendar,
+    title: 'Pension Calculator',
+    description: 'Calculate EPS, Atal Pension, PM Shram Yogi pension benefits',
+    link: '/calculators/pension-calculator',
+    category: 'planning'
+  },
+  {
+    id: 'future-value-inflation',
+    icon: TrendingUp,
+    title: 'Future Value Calculator',
+    description: 'Calculate future cost of expenses considering inflation impact',
+    link: '/calculators/future-value-inflation',
+    category: 'planning'
+  },
+
+  // Tax Calculators
+  {
+    id: 'tax-calculator',
+    icon: Percent,
+    title: 'Income Tax Calculator',
+    description: 'Compare old vs new tax regime and estimate your tax liability',
+    link: '/calculators/tax-calculator',
+    category: 'tax'
+  },
+  {
+    id: 'gst-calculator',
+    icon: Receipt,
+    title: 'GST Calculator',
+    description: 'Calculate GST inclusive and exclusive amounts with rate breakdown',
+    link: '/calculators/gst-calculator',
+    category: 'tax'
+  },
+  {
+    id: 'capital-gains-calculator',
+    icon: BarChart2,
+    title: 'Capital Gains Calculator',
+    description: 'Calculate LTCG and STCG tax on mutual funds and property sales',
+    link: '/calculators/capital-gains-calculator',
+    category: 'tax'
+  },
+  {
+    id: 'salary-calculator',
+    icon: DollarSign,
+    title: 'In-Hand Salary Calculator',
+    description: 'Calculate take-home salary after all deductions and taxes',
+    link: '/calculators/salary-calculator',
+    category: 'tax'
+  },
+
+  // Planning & Goal Calculators
+  {
+    id: 'goal-planner',
+    icon: Target,
+    title: 'Goal Planning Calculator',
+    description: 'Plan SIP investments for specific financial goals like house, vacation',
+    link: '/calculators/goal-planner',
+    category: 'planning'
+  },
+  {
+    id: 'wedding-budget',
+    icon: Heart,
+    title: 'Wedding Budget Calculator',
+    description: 'Plan and budget for your wedding expenses with category breakdown',
+    link: '/calculators/wedding-budget',
+    category: 'planning'
+  },
+  {
+    id: 'study-abroad-budget',
+    icon: Plane,
+    title: 'Study Abroad Budget Planner',
+    description: 'Calculate total cost for studying abroad including living expenses',
+    link: '/calculators/study-abroad-budget',
+    category: 'planning'
+  },
+
 ];
 
 // Categories for filtering
@@ -136,12 +281,13 @@ const categories = [
   { id: 'investments', name: 'Investment Tools', icon: TrendingUp },
   { id: 'savings', name: 'Savings Calculators', icon: PiggyBank },
   { id: 'business', name: 'Business Finance', icon: Briefcase },
+  { id: 'tax', name: 'Tax Calculators', icon: Percent },
+  { id: 'planning', name: 'Financial Planning', icon: Target },
 ];
-
 // Header component
 const Header: React.FC = () => {
   return (
-      <header className="bg-gradient-to-r from-teal-700 via-blue-700 to-teal-600 text-white pt-28 pb-16 px-4 md:px-8 lg:px-16 relative overflow-hidden">
+    <header className="bg-gradient-to-r from-teal-700 via-blue-700 to-teal-600 text-white pt-28 pb-16 px-4 md:px-8 lg:px-16 relative overflow-hidden">
       {/* Decorative elements */}
       <div className="absolute top-0 left-0 w-full h-full opacity-10">
         <div className="absolute top-20 left-10 w-32 h-32 bg-white rounded-full"></div>
@@ -170,7 +316,7 @@ const CalculatorCard: React.FC<Calculator> = ({ icon: Icon, title, description, 
       className="bg-white p-6 md:p-8 rounded-xl shadow-md hover:shadow-xl transform hover:-translate-y-2 transition-all duration-300 flex flex-col items-start h-full cursor-pointer"
       onClick={() => router.push(link)}
     >
-      <div className="w-16 h-16 md:w-20 md:h-20 bg-gradient-to-br from-teal-499 to-blue-100 rounded-full flex items-center justify-center mb-4 md:mb-6 shadow-md">
+      <div className="w-16 h-16 md:w-20 md:h-20 bg-gradient-to-br from-teal-50 to-blue-100 rounded-full flex items-center justify-center mb-4 md:mb-6 shadow-md">
         <Icon className="text-blue-600 w-8 h-8 md:w-10 md:h-10" />
       </div>
       <h3 className="text-xl md:text-2xl font-bold text-gray-800 mb-2 leading-snug">
@@ -244,8 +390,7 @@ export default function Page() {
   });
 
   return (
-     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 font-sans antialiased">
-      
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 font-sans antialiased">
       <Header />
       
       <main className="max-w-7xl mx-auto py-12 px-4 md:py-16 md:px-8 lg:py-20 lg:px-16">

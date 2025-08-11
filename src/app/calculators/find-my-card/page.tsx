@@ -1,12 +1,45 @@
-"use client";
+'use client';
 
 import React, { useState } from 'react';
+//import { CreditCard, Star, Shield, Plane, Coffee, Car, Film, Wallet, Home, Phone, ArrowRight, Search, Calculator, User, DollarSign, ShoppingBag, Fuel, MapPin, Gamepad2, Smartphone, Zap, Baby, PiggyBank, Globe, Award, Tv } from 'lucide-react';
 import { 
   CreditCard, Star, Shield, Plane, Coffee, Car, Film, Wallet, Home, Phone, 
   ArrowRight, Search, Calculator, User, DollarSign, ShoppingBag, Fuel, MapPin, 
   Gamepad2, Smartphone, Zap, Baby, PiggyBank, Globe, Award, Tv, Check, X, 
   BarChart3, ArrowUpDown 
 } from 'lucide-react';
+interface FullUserInput {
+  age: number;
+  monthly_income: number;
+  employment_status: string;
+  credit_score: number;
+  primary_card_usage_purpose?: string;
+  existing_credit_cards: number;
+  grocery_spend: number;
+  fuel_spend: number;
+  dining_spend: number;
+  online_shopping_spend: number;
+  utility_bills_spend: number;
+  ott_spend: number;
+  international_travel_frequency?: string;
+  interested_in_travel_insurance: boolean;
+  prefer_airport_lounge_access: boolean;
+  want_fuel_surcharge_waiver: boolean;
+  need_emi_conversion: boolean;
+  use_digital_wallets_frequently: boolean;
+  city_tier?: number;
+  family_members?: number;
+  vehicle_ownership?: string;
+  home_ownership: boolean;
+}
+
+interface CardRecommendation {
+  card_id: number;
+  card_name: string;
+  score: number;
+  estimated_monthly_reward_inr: number;
+  reasons?: string[];
+}
 
 const CreditCardRecommender = () => {
   const [formData, setFormData] = useState({
@@ -43,258 +76,97 @@ const CreditCardRecommender = () => {
     monthly_ott_spend: ''
   });
 
-  const [recommendations, setRecommendations] = useState([]);
+  const [recommendations, setRecommendations] = useState<CardRecommendation[]>([]);
   const [showResults, setShowResults] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [showComparison, setShowComparison] = useState(false);
   const [selectedCardsForComparison, setSelectedCardsForComparison] = useState([]);
 
-  // Enhanced credit card data with detailed reward structure
-  const creditCards = [
-    {
-      name: "Premium Rewards Card",
-      bank: "HDFC Bank",
-      type: "Premium",
-      annual_fee: 5000,
-      reward_rate: "2-5%",
-      features: ["Airport Lounge Access", "International Travel Insurance", "Concierge Service", "Golf Benefits", "Hotel Upgrades"],
-      best_for: ["International Travel", "Dining", "Online Shopping", "Premium Lifestyle"],
-      min_income: 100000,
-      min_age: 21,
-      credit_score_req: 750,
-      joining_bonus: 10000,
-      annual_fee_waiver: "₹4L spend",
-      rewards: {
-        grocery: "2% cashback",
-        fuel: "5% cashback up to ₹1000/month",
-        dining: "5% cashback",
-        online_shopping: "3% cashback",
-        utility_bills: "1% cashback",
-        ott_subscriptions: "10X reward points",
-        international: "2X reward points"
-      },
-      special_benefits: {
-        airport_lounge: "Domestic & International",
-        travel_insurance: "Up to ₹1 Crore",
-        concierge: "24/7 Concierge Service",
-        golf: "Complimentary Golf rounds",
-        hotel_upgrades: "Room upgrades at partner hotels"
-      }
-    },
-    {
-      name: "Cashback Supreme",
-      bank: "SBI Cards",
-      type: "Cashback",
-      annual_fee: 0,
-      reward_rate: "1-3%",
-      features: ["Fuel Surcharge Waiver", "Movie Discounts", "Online Shopping Rewards", "Grocery Cashback"],
-      best_for: ["Fuel", "Groceries", "Utilities", "Everyday Spending"],
-      min_income: 50000,
-      min_age: 18,
-      credit_score_req: 650,
-      joining_bonus: 2000,
-      annual_fee_waiver: "Lifetime Free",
-      rewards: {
-        grocery: "5% cashback up to ₹2000/month",
-        fuel: "1% cashback",
-        dining: "2% cashback",
-        online_shopping: "2% cashback",
-        utility_bills: "3% cashback",
-        ott_subscriptions: "2% cashback",
-        international: "1% cashback"
-      },
-      special_benefits: {
-        airport_lounge: "Not Available",
-        travel_insurance: "Not Available",
-        fuel_waiver: "1% fuel surcharge waiver",
-        movie_discounts: "Buy 1 Get 1 movie tickets",
-        welcome_vouchers: "₹2000 welcome vouchers"
-      }
-    },
-    {
-      name: "Travel Elite Card",
-      bank: "ICICI Bank",
-      type: "Travel",
-      annual_fee: 3500,
-      reward_rate: "3-10%",
-      features: ["International Lounge Access", "Travel Insurance", "Hotel Discounts", "Air Miles", "Priority Check-in"],
-      best_for: ["Travel", "Hotels", "Airlines", "International Transactions"],
-      min_income: 75000,
-      min_age: 21,
-      credit_score_req: 700,
-      joining_bonus: 7500,
-      annual_fee_waiver: "₹2L spend",
-      rewards: {
-        grocery: "1% cashback",
-        fuel: "2% cashback",
-        dining: "3% cashback",
-        online_shopping: "2% cashback",
-        utility_bills: "1% cashback",
-        ott_subscriptions: "5% cashback",
-        international: "10% reward points on travel"
-      },
-      special_benefits: {
-        airport_lounge: "International lounge access",
-        travel_insurance: "Travel insurance up to ₹50L",
-        hotel_discounts: "Up to 20% off on hotels",
-        air_miles: "1 air mile per ₹100 spent",
-        priority_checkin: "Priority check-in & boarding"
-      }
-    },
-    {
-      name: "Student First Card",
-      bank: "Axis Bank",
-      type: "Entry Level",
-      annual_fee: 500,
-      reward_rate: "1-2%",
-      features: ["Low Annual Fee", "Fuel Benefits", "Online Rewards", "EMI Options"],
-      best_for: ["Students", "First-time Users", "Basic Needs", "Building Credit"],
-      min_income: 25000,
-      min_age: 18,
-      credit_score_req: 600,
-      joining_bonus: 1000,
-      annual_fee_waiver: "₹50K spend",
-      rewards: {
-        grocery: "1% cashback",
-        fuel: "2% cashback up to ₹500/month",
-        dining: "2% cashback",
-        online_shopping: "3% cashback on Amazon/Flipkart",
-        utility_bills: "1% cashback",
-        ott_subscriptions: "1% cashback",
-        international: "1% cashback"
-      },
-      special_benefits: {
-        airport_lounge: "Not Available",
-        travel_insurance: "Basic travel insurance",
-        student_offers: "Student discount programs",
-        emi_facility: "Easy EMI conversion",
-        low_fee: "Low annual fee"
-      }
-    },
-    {
-      name: "Business Pro Card",
-      bank: "HDFC Bank",
-      type: "Business",
-      annual_fee: 2500,
-      reward_rate: "2-4%",
-      features: ["Business Rewards", "Expense Management", "GST Benefits", "Airport Lounge", "Corporate Discounts"],
-      best_for: ["Business Expenses", "GST Payments", "Corporate Travel", "Vendor Payments"],
-      min_income: 80000,
-      min_age: 21,
-      credit_score_req: 720,
-      joining_bonus: 5000,
-      annual_fee_waiver: "₹3L spend",
-      rewards: {
-        grocery: "1% cashback",
-        fuel: "3% cashback",
-        dining: "2% cashback",
-        online_shopping: "2% cashback",
-        utility_bills: "4% cashback on business utilities",
-        ott_subscriptions: "1% cashback",
-        international: "2% cashback on business travel"
-      },
-      special_benefits: {
-        airport_lounge: "Domestic lounge access",
-        travel_insurance: "Business travel insurance",
-        gst_benefits: "GST payment rewards",
-        expense_management: "Monthly expense reports",
-        corporate_discounts: "B2B platform discounts"
-      }
-    },
-    {
-      name: "Family Rewards Card",
-      bank: "ICICI Bank",
-      type: "Family",
-      annual_fee: 1500,
-      reward_rate: "1.5-3%",
-      features: ["Family Add-on Cards", "Child Education Benefits", "Health Insurance", "Grocery Rewards"],
-      best_for: ["Family Expenses", "Education", "Healthcare", "Groceries"],
-      min_income: 60000,
-      min_age: 25,
-      credit_score_req: 680,
-      joining_bonus: 3000,
-      annual_fee_waiver: "₹1.5L spend",
-      rewards: {
-        grocery: "4% cashback up to ₹1500/month",
-        fuel: "2% cashback",
-        dining: "3% cashback",
-        online_shopping: "2% cashback",
-        utility_bills: "2% cashback",
-        ott_subscriptions: "3% cashback",
-        international: "1.5% cashback"
-      },
-      special_benefits: {
-        airport_lounge: "2 complimentary visits/year",
-        travel_insurance: "Family travel insurance",
-        addon_cards: "Free family add-on cards",
-        education_benefits: "Education loan discounts",
-        health_insurance: "Complimentary health checkup"
-      }
-    }
-  ];
-
-  const updateFormData = (key, value) => {
+  const updateFormData = (key: string, value: any) => {
     setFormData(prev => ({ ...prev, [key]: value }));
   };
 
-  const generateRecommendations = () => {
-    let scoredCards = creditCards.map(card => {
-      let score = 0;
-      
-      const incomeValue = {
-        'below-25k': 20000,
-        '25k-50k': 37500,
-        '50k-100k': 75000,
-        '100k-200k': 150000,
-        'above-200k': 250000
-      }[formData.monthly_income] || 0;
-      
-      if (incomeValue >= card.min_income) score += 25;
-      
-      const ageValue = {
-        '18-25': 22,
-        '26-35': 30,
-        '36-45': 40,
-        '46-60': 53,
-        '60+': 65
-      }[formData.age] || 18;
-      
-      if (ageValue >= card.min_age) score += 15;
-      
-      const creditScoreValue = {
-        'excellent': 780,
-        'good': 725,
-        'fair': 675,
-        'poor': 625,
-        'unknown': 650
-      }[formData.credit_score] || 650;
-      
-      if (creditScoreValue >= card.credit_score_req) score += 25;
-      
-      if (formData.card_usage_purpose === 'business' && card.type === 'Business') score += 20;
-      if (formData.card_usage_purpose === 'travel' && card.type === 'Travel') score += 20;
-      if (formData.card_usage_purpose === 'cashback' && card.type === 'Cashback') score += 20;
-      if (formData.card_usage_purpose === 'family' && card.type === 'Family') score += 20;
-      if (formData.card_usage_purpose === 'premium' && card.type === 'Premium') score += 20;
-      if (formData.card_usage_purpose === 'student' && card.type === 'Entry Level') score += 20;
-      
-      if (formData.monthly_grocery_spend === 'high' && card.features.some(f => f.includes('Grocery'))) score += 5;
-      if (formData.monthly_fuel_spend === 'high' && card.features.some(f => f.includes('Fuel'))) score += 5;
-      if (formData.monthly_dining_spend === 'high' && card.best_for.includes('Dining')) score += 5;
-      
-      if (formData.international_traveller === 'yes-frequent' && card.type === 'Travel') score += 10;
-      if (formData.wants_fuel_benefits === 'yes' && card.features.some(f => f.includes('Fuel'))) score += 5;
-      if (formData.likes_lounge_access === 'yes' && card.features.some(f => f.includes('Lounge'))) score += 5;
-      
-      return { ...card, score: Math.min(score, 100) };
-    });
-    
-    const topCards = scoredCards
-      .sort((a, b) => b.score - a.score)
-      .slice(0, 4)
-      .filter(card => card.score > 35);
-    
-    setRecommendations(topCards);
-    setShowResults(true);
+  const mapToBackend = (): FullUserInput => {
+    const mapIncome: Record<string, number> = {
+      'below-25k': 20000,
+      '25k-50k': 37500,
+      '50k-100k': 75000,
+      '100k-200k': 150000,
+      'above-200k': 250000
+    };
+    const mapAge: Record<string, number> = {
+      '18-25': 22,
+      '26-35': 30,
+      '36-45': 40,
+      '46-60': 53,
+      '60+': 65
+    };
+    const mapCredit: Record<string, number> = {
+      excellent: 800,
+      good: 725,
+      fair: 675,
+      poor: 625,
+      unknown: 650
+    };
+    const mapSpend: Record<string, number> = {
+      low: 3000,
+      medium: 8000,
+      high: 15000,
+      'very-high': 30000
+    };
+    const mapOtt: Record<string, number> = {
+      low: 300,
+      medium: 800,
+      high: 2000,
+      'very-high': 3000
+    };
+    const yesNo = (val: string) => val === 'yes';
+
+    return {
+      age: mapAge[formData.age] || 18,
+      monthly_income: mapIncome[formData.monthly_income] || 0,
+      employment_status: formData.employment_status,
+      credit_score: mapCredit[formData.credit_score] || 650,
+      primary_card_usage_purpose: formData.card_usage_purpose || undefined,
+      existing_credit_cards: parseInt(formData.existing_cards_count) || 0,
+      grocery_spend: mapSpend[formData.monthly_grocery_spend] || 0,
+      fuel_spend: mapSpend[formData.monthly_fuel_spend] || 0,
+      dining_spend: mapSpend[formData.monthly_dining_spend] || 0,
+      online_shopping_spend: mapSpend[formData.monthly_online_shopping] || 0,
+      utility_bills_spend: mapSpend[formData.monthly_utility_bills] || 0,
+      ott_spend: mapOtt[formData.monthly_ott_spend] || 0,
+      international_travel_frequency: formData.international_traveller || undefined,
+      interested_in_travel_insurance: yesNo(formData.interested_in_insurance),
+      prefer_airport_lounge_access: yesNo(formData.likes_lounge_access),
+      want_fuel_surcharge_waiver: yesNo(formData.wants_fuel_benefits),
+      need_emi_conversion: yesNo(formData.wants_emi_feature),
+      use_digital_wallets_frequently: yesNo(formData.wallet_user),
+      city_tier: formData.city_tier ? parseInt(formData.city_tier.replace('tier-', '')) : undefined,
+      family_members: formData.family_members ? parseInt(formData.family_members) : 0,
+      vehicle_ownership: formData.owns_vehicle || undefined,
+      home_ownership: formData.home_ownership === 'owned'
+    };
+  };
+
+  const generateRecommendations = async () => {
+    if (!isFormComplete()) return;
+    setLoading(true);
+    try {
+      const payload = mapToBackend();
+      const res = await fetch('http://localhost:8000/api/recommend', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error(`Server error: ${res.status}`);
+      const data: CardRecommendation[] = await res.json();
+      setRecommendations(data);
+      setShowResults(true);
+    } catch (err) {
+      console.error('Error fetching recommendations:', err);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const resetForm = () => {
@@ -318,9 +190,8 @@ const CreditCardRecommender = () => {
 
   const isFormComplete = () => {
     const essentialFields = ['age', 'monthly_income', 'employment_status', 'credit_score', 'card_usage_purpose'];
-    return essentialFields.every(field => formData[field]);
+    return essentialFields.every(field => formData[field as keyof typeof formData]);
   };
-
   const toggleCardForComparison = (card) => {
     setSelectedCardsForComparison(prev => {
       const isSelected = prev.some(c => c.name === card.name);
@@ -338,7 +209,7 @@ const CreditCardRecommender = () => {
       setShowComparison(true);
     }
   };
-
+  // Helper function to get OTT spending estimate
   const getOttSpendingEstimate = () => {
     const spending = formData.monthly_ott_spend;
     if (!spending) return '';
@@ -353,9 +224,11 @@ const CreditCardRecommender = () => {
     return estimates[spending] || '';
   };
 
+  // Header component
   const Header = () => {
     return (
       <header className="bg-gradient-to-r from-teal-700 via-blue-700 to-teal-600 text-white pt-28 pb-16 px-4 md:px-8 lg:px-16 relative overflow-hidden">
+        {/* Decorative elements */}
         <div className="absolute top-0 left-0 w-full h-full opacity-10">
           <div className="absolute top-20 left-10 w-32 h-32 bg-white rounded-full"></div>
           <div className="absolute bottom-10 right-20 w-40 h-40 bg-white rounded-full"></div>
@@ -378,7 +251,6 @@ const CreditCardRecommender = () => {
       </header>
     );
   };
-
   const ComparisonView = () => {
     return (
       <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 font-sans antialiased">
@@ -757,7 +629,7 @@ const CreditCardRecommender = () => {
   }
 
   return (
-     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 font-sans antialiased">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 font-sans antialiased">
       <Header />
       
       <main className="max-w-5xl mx-auto py-12 px-4 md:py-16 md:px-8 lg:py-20 lg:px-16">
@@ -785,7 +657,7 @@ const CreditCardRecommender = () => {
                   <select
                     value={formData.age}
                     onChange={(e) => updateFormData('age', e.target.value)}
-                    className="w-full px-4 py-3 block font-bold text-gray-800 mb-3 border border-blue-1000 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
+                    className="w-full px-4 py-3 block font-bold text-gray-800 mb-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
                   >
                     <option value="">Select age range</option>
                     <option value="18-25">18-25 years</option>
@@ -801,7 +673,7 @@ const CreditCardRecommender = () => {
                   <select
                     value={formData.monthly_income}
                     onChange={(e) => updateFormData('monthly_income', e.target.value)}
-                    className="w-full px-4 py-3 block font-bold text-gray-800 mb-3 border border-blue-1000 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
+                    className="w-full px-4 py-3 block font-bold text-gray-800 mb-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
                   >
                     <option value="">Select income range</option>
                     <option value="below-25k">Below ₹25,000</option>
@@ -817,7 +689,7 @@ const CreditCardRecommender = () => {
                   <select
                     value={formData.employment_status}
                     onChange={(e) => updateFormData('employment_status', e.target.value)}
-                    className="w-full px-4 py-3 block font-bold text-gray-800 mb-3 border border-gray-900 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
+                    className="w-full px-4 py-3 block font-bold text-gray-800 mb-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
                   >
                     <option value="">Select employment status</option>
                     <option value="salaried">Salaried Employee</option>
@@ -834,7 +706,7 @@ const CreditCardRecommender = () => {
                   <select
                     value={formData.credit_score}
                     onChange={(e) => updateFormData('credit_score', e.target.value)}
-                    className="w-full px-4 py-3 block font-bold text-gray-800 mb-3 border border-gray-1000 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all block font-bold text-gray-800 mb-3"
+                    className="w-full px-4 py-3 block font-bold text-gray-800 mb-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
                   >
                     <option value="">Select credit score range</option>
                     <option value="excellent">Excellent (750+)</option>
@@ -846,11 +718,11 @@ const CreditCardRecommender = () => {
                 </div>
 
                 <div>
-                  <label className=" block font-bold text-gray-800 mb-3">Primary Card Usage Purpose</label>
+                  <label className="block font-bold text-gray-800 mb-3">Primary Card Usage Purpose</label>
                   <select
                     value={formData.card_usage_purpose}
                     onChange={(e) => updateFormData('card_usage_purpose', e.target.value)}
-                    className="w-full px-4 py-3 block font-bold text-gray-800 mb-3 border border-gray-1000 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all block font-bold text-gray-800 mb-3"
+                    className="w-full px-4 py-3 block font-bold text-gray-800 mb-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
                   >
                     <option value="">Select primary purpose</option>
                     <option value="cashback">Maximum Cashback & Savings</option>
@@ -867,7 +739,7 @@ const CreditCardRecommender = () => {
                   <select
                     value={formData.existing_cards_count}
                     onChange={(e) => updateFormData('existing_cards_count', e.target.value)}
-                    className="w-full px-4 py-3 block font-bold text-gray-800 mb-3 border border-blue-1000 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
+                    className="w-full px-4 py-3 block font-bold text-gray-800 mb-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
                   >
                     <option value="">Select number of cards</option>
                     <option value="0">None - First Credit Card</option>
@@ -895,7 +767,7 @@ const CreditCardRecommender = () => {
                   <select
                     value={formData.monthly_grocery_spend}
                     onChange={(e) => updateFormData('monthly_grocery_spend', e.target.value)}
-                    className="w-full px-4 py-3 block font-bold text-gray-800 mb-3 border border-blue-1000 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
+                    className="w-full px-4 py-3 block font-bold text-gray-800 mb-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
                   >
                     <option value="">Select spending range</option>
                     <option value="low">₹0 - ₹5,000</option>
@@ -913,7 +785,7 @@ const CreditCardRecommender = () => {
                   <select
                     value={formData.monthly_fuel_spend}
                     onChange={(e) => updateFormData('monthly_fuel_spend', e.target.value)}
-                    className="w-full px-4 py-3 block font-bold text-gray-800 mb-3 border border-gray-1000 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all block font-bold text-gray-800 mb-3"
+                    className="w-full px-4 py-3 block font-bold text-gray-800 mb-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
                   >
                     <option value="">Select spending range</option>
                     <option value="low">₹0 - ₹3,000</option>
@@ -931,7 +803,7 @@ const CreditCardRecommender = () => {
                   <select
                     value={formData.monthly_dining_spend}
                     onChange={(e) => updateFormData('monthly_dining_spend', e.target.value)}
-                    className="w-full px-4 py-3 block font-bold text-gray-800 mb-3 border border-gray-1000 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all block font-bold text-gray-800 mb-3"
+                    className="w-full px-4 py-3 block font-bold text-gray-800 mb-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
                   >
                     <option value="">Select spending range</option>
                     <option value="low">₹0 - ₹3,000</option>
@@ -949,7 +821,7 @@ const CreditCardRecommender = () => {
                   <select
                     value={formData.monthly_online_shopping}
                     onChange={(e) => updateFormData('monthly_online_shopping', e.target.value)}
-                    className="w-full px-4 py-3 block font-bold text-gray-800 mb-3 border border-gray-1000 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all block font-bold text-gray-800 mb-3"
+                    className="w-full px-4 py-3 block font-bold text-gray-800 mb-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
                   >
                     <option value="">Select spending range</option>
                     <option value="low">₹0 - ₹5,000</option>
@@ -967,7 +839,7 @@ const CreditCardRecommender = () => {
                   <select
                     value={formData.monthly_utility_bills}
                     onChange={(e) => updateFormData('monthly_utility_bills', e.target.value)}
-                    className="w-full px-4 py-3 block font-bold text-gray-800 mb-3 border border-gray-1000 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all block font-bold text-gray-800 mb-3"
+                    className="w-full px-4 py-3 block font-bold text-gray-800 mb-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
                   >
                     <option value="">Select spending range</option>
                     <option value="low">₹0 - ₹5,000</option>
@@ -985,7 +857,7 @@ const CreditCardRecommender = () => {
                   <select
                     value={formData.monthly_ott_spend}
                     onChange={(e) => updateFormData('monthly_ott_spend', e.target.value)}
-                    className="w-full px-4 py-3 block font-bold text-gray-800 mb-3 border border-gray-1000 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all block font-bold text-gray-800 mb-3"
+                    className="w-full px-4 py-3 block font-bold text-gray-800 mb-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
                   >
                     <option value="">Select spending range</option>
                     <option value="low">₹0 - ₹500</option>
@@ -1001,7 +873,7 @@ const CreditCardRecommender = () => {
             </div>
 
             {/* Lifestyle & Preferences Section */}
-            <div className="bg-gradient-to-r from-teal-50 to-indigo-50 rounded-xl p-6">
+            <div className="bg-gradient-to-r from-purple-50 to-indigo-50 rounded-xl p-6">
               <h3 className="text-2xl font-bold text-gray-800 mb-6 flex items-center">
                 <Globe className="w-6 h-6 mr-3 text-indigo-600" />
                 Lifestyle & Preferences
@@ -1016,7 +888,7 @@ const CreditCardRecommender = () => {
                   <select
                     value={formData.international_traveller}
                     onChange={(e) => updateFormData('international_traveller', e.target.value)}
-                    className="w-full px-4 py-3 block font-bold text-gray-800 mb-3 border border-gray-700 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all block font-bold text-gray-800 mb-3"
+                    className="w-full px-4 py-3 block font-bold text-gray-800 mb-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
                   >
                     <option value="">Select frequency</option>
                     <option value="yes-frequent">Frequent (4+ trips/year)</option>
@@ -1034,7 +906,7 @@ const CreditCardRecommender = () => {
                   <select
                     value={formData.interested_in_insurance}
                     onChange={(e) => updateFormData('interested_in_insurance', e.target.value)}
-                    className="w-full px-4 py-3 block font-bold text-gray-800 mb-3 border border-gray-1000 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all block font-bold text-gray-800 mb-3"
+                    className="w-full px-4 py-3 block font-bold text-gray-800 mb-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
                   >
                     <option value="">Select preference</option>
                     <option value="yes">Yes, important for me</option>
@@ -1051,7 +923,7 @@ const CreditCardRecommender = () => {
                   <select
                     value={formData.likes_lounge_access}
                     onChange={(e) => updateFormData('likes_lounge_access', e.target.value)}
-                    className="w-full px-4 py-3 block font-bold text-gray-800 mb-3 border border-gray-1000 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all block font-bold text-gray-800 mb-3"
+                    className="w-full px-4 py-3 block font-bold text-gray-800 mb-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
                   >
                     <option value="">Select preference</option>
                     <option value="yes">Yes, important</option>
@@ -1068,7 +940,7 @@ const CreditCardRecommender = () => {
                   <select
                     value={formData.wants_fuel_benefits}
                     onChange={(e) => updateFormData('wants_fuel_benefits', e.target.value)}
-                    className="w-full px-4 py-3 block font-bold text-gray-800 mb-3 border border-gray-1000 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all block font-bold text-gray-800 mb-3"
+                    className="w-full px-4 py-3 block font-bold text-gray-800 mb-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
                   >
                     <option value="">Select preference</option>
                     <option value="yes">Yes, important</option>
@@ -1084,7 +956,7 @@ const CreditCardRecommender = () => {
                   <select
                     value={formData.wants_emi_feature}
                     onChange={(e) => updateFormData('wants_emi_feature', e.target.value)}
-                    className="w-full px-4 py-3 block font-bold text-gray-800 mb-3 border border-gray-1000 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all block font-bold text-gray-800 mb-3"
+                    className="w-full px-4 py-3 block font-bold text-gray-800 mb-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
                   >
                     <option value="">Select preference</option>
                     <option value="yes">Yes, frequently use</option>
@@ -1101,7 +973,7 @@ const CreditCardRecommender = () => {
                   <select
                     value={formData.wallet_user}
                     onChange={(e) => updateFormData('wallet_user', e.target.value)}
-                    className="w-full px-4 py-3 block font-bold text-gray-800 mb-3 border border-gray-1000 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all block font-bold text-gray-800 mb-3"
+                    className="w-full px-4 py-3 block font-bold text-gray-800 mb-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
                   >
                     <option value="">Select usage</option>
                     <option value="yes">Yes, very frequently</option>
@@ -1125,7 +997,7 @@ const CreditCardRecommender = () => {
                   <select
                     value={formData.city_tier}
                     onChange={(e) => updateFormData('city_tier', e.target.value)}
-                    className="w-full px-4 py-3 block font-bold text-gray-800 mb-3 border border-gray-1000 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all block font-bold text-gray-800 mb-3"
+                    className="w-full px-4 py-3 block font-bold text-gray-800 mb-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
                   >
                     <option value="">Select city tier</option>
                     <option value="tier-1">Tier 1 (Metro)</option>
@@ -1139,7 +1011,7 @@ const CreditCardRecommender = () => {
                   <select
                     value={formData.family_members}
                     onChange={(e) => updateFormData('family_members', e.target.value)}
-                    className="w-full px-4 py-3 block font-bold text-gray-800 mb-3 border border-gray-1000 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all block font-bold text-gray-800 mb-3"
+                    className="w-full px-4 py-3 block font-bold text-gray-800 mb-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
                   >
                     <option value="">Select number</option>
                     <option value="1">Single</option>
@@ -1154,7 +1026,7 @@ const CreditCardRecommender = () => {
                   <select
                     value={formData.owns_vehicle}
                     onChange={(e) => updateFormData('owns_vehicle', e.target.value)}
-                    className="w-full px-4 py-3 block font-bold text-gray-800 mb-3 border border-gray-1000 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all block font-bold text-gray-800 mb-3"
+                    className="w-full px-4 py-3 block font-bold text-gray-800 mb-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
                   >
                     <option value="">Select option</option>
                     <option value="car">Own a Car</option>
@@ -1169,7 +1041,7 @@ const CreditCardRecommender = () => {
                   <select
                     value={formData.home_ownership}
                     onChange={(e) => updateFormData('home_ownership', e.target.value)}
-                    className="w-full px-4 py-3 block font-bold text-gray-800 mb-3 border border-gray-1000 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all block font-bold text-gray-800 mb-3"
+                    className="w-full px-4 py-3 block font-bold text-gray-800 mb-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
                   >
                     <option value="">Select option</option>
                     <option value="owned">Own Home</option>
@@ -1185,14 +1057,14 @@ const CreditCardRecommender = () => {
               <button
                 type="button"
                 onClick={generateRecommendations}
-                disabled={!isFormComplete()}
+                disabled={!isFormComplete() || loading}
                 className={`px-12 py-4 rounded-xl font-bold text-lg transition-all duration-200 inline-flex items-center ${
                   isFormComplete()
                     ? 'bg-gradient-to-r from-teal-600 to-blue-600 text-white hover:from-teal-700 hover:to-blue-700 shadow-lg hover:shadow-xl'
                     : 'bg-gray-200 text-gray-500 cursor-not-allowed'
                 }`}
               >
-                Find My Best Cards
+                {loading ? 'Loading...' : 'Find My Best Cards'}
                 <ArrowRight className="w-5 h-5 ml-3" />
               </button>
             </div>

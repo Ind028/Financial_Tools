@@ -1,7 +1,12 @@
-'use client';
+"use client";
 
 import React, { useState } from 'react';
-import { CreditCard, Star, Shield, Plane, Coffee, Car, Film, Wallet, Home, Phone, ArrowRight, Search, Calculator, User, DollarSign, ShoppingBag, Fuel, MapPin, Gamepad2, Smartphone, Zap, Baby, PiggyBank, Globe, Award, Tv } from 'lucide-react';
+import { 
+  CreditCard, Star, Shield, Plane, Coffee, Car, Film, Wallet, Home, Phone, 
+  ArrowRight, Search, Calculator, User, DollarSign, ShoppingBag, Fuel, MapPin, 
+  Gamepad2, Smartphone, Zap, Baby, PiggyBank, Globe, Award, Tv, Check, X, 
+  BarChart3, ArrowUpDown 
+} from 'lucide-react';
 
 const CreditCardRecommender = () => {
   const [formData, setFormData] = useState({
@@ -40,8 +45,10 @@ const CreditCardRecommender = () => {
 
   const [recommendations, setRecommendations] = useState([]);
   const [showResults, setShowResults] = useState(false);
+  const [showComparison, setShowComparison] = useState(false);
+  const [selectedCardsForComparison, setSelectedCardsForComparison] = useState([]);
 
-  // Enhanced credit card data with more detailed features
+  // Enhanced credit card data with detailed reward structure
   const creditCards = [
     {
       name: "Premium Rewards Card",
@@ -55,7 +62,23 @@ const CreditCardRecommender = () => {
       min_age: 21,
       credit_score_req: 750,
       joining_bonus: 10000,
-      annual_fee_waiver: "₹4L spend"
+      annual_fee_waiver: "₹4L spend",
+      rewards: {
+        grocery: "2% cashback",
+        fuel: "5% cashback up to ₹1000/month",
+        dining: "5% cashback",
+        online_shopping: "3% cashback",
+        utility_bills: "1% cashback",
+        ott_subscriptions: "10X reward points",
+        international: "2X reward points"
+      },
+      special_benefits: {
+        airport_lounge: "Domestic & International",
+        travel_insurance: "Up to ₹1 Crore",
+        concierge: "24/7 Concierge Service",
+        golf: "Complimentary Golf rounds",
+        hotel_upgrades: "Room upgrades at partner hotels"
+      }
     },
     {
       name: "Cashback Supreme",
@@ -69,7 +92,23 @@ const CreditCardRecommender = () => {
       min_age: 18,
       credit_score_req: 650,
       joining_bonus: 2000,
-      annual_fee_waiver: "Lifetime Free"
+      annual_fee_waiver: "Lifetime Free",
+      rewards: {
+        grocery: "5% cashback up to ₹2000/month",
+        fuel: "1% cashback",
+        dining: "2% cashback",
+        online_shopping: "2% cashback",
+        utility_bills: "3% cashback",
+        ott_subscriptions: "2% cashback",
+        international: "1% cashback"
+      },
+      special_benefits: {
+        airport_lounge: "Not Available",
+        travel_insurance: "Not Available",
+        fuel_waiver: "1% fuel surcharge waiver",
+        movie_discounts: "Buy 1 Get 1 movie tickets",
+        welcome_vouchers: "₹2000 welcome vouchers"
+      }
     },
     {
       name: "Travel Elite Card",
@@ -83,7 +122,23 @@ const CreditCardRecommender = () => {
       min_age: 21,
       credit_score_req: 700,
       joining_bonus: 7500,
-      annual_fee_waiver: "₹2L spend"
+      annual_fee_waiver: "₹2L spend",
+      rewards: {
+        grocery: "1% cashback",
+        fuel: "2% cashback",
+        dining: "3% cashback",
+        online_shopping: "2% cashback",
+        utility_bills: "1% cashback",
+        ott_subscriptions: "5% cashback",
+        international: "10% reward points on travel"
+      },
+      special_benefits: {
+        airport_lounge: "International lounge access",
+        travel_insurance: "Travel insurance up to ₹50L",
+        hotel_discounts: "Up to 20% off on hotels",
+        air_miles: "1 air mile per ₹100 spent",
+        priority_checkin: "Priority check-in & boarding"
+      }
     },
     {
       name: "Student First Card",
@@ -97,7 +152,23 @@ const CreditCardRecommender = () => {
       min_age: 18,
       credit_score_req: 600,
       joining_bonus: 1000,
-      annual_fee_waiver: "₹50K spend"
+      annual_fee_waiver: "₹50K spend",
+      rewards: {
+        grocery: "1% cashback",
+        fuel: "2% cashback up to ₹500/month",
+        dining: "2% cashback",
+        online_shopping: "3% cashback on Amazon/Flipkart",
+        utility_bills: "1% cashback",
+        ott_subscriptions: "1% cashback",
+        international: "1% cashback"
+      },
+      special_benefits: {
+        airport_lounge: "Not Available",
+        travel_insurance: "Basic travel insurance",
+        student_offers: "Student discount programs",
+        emi_facility: "Easy EMI conversion",
+        low_fee: "Low annual fee"
+      }
     },
     {
       name: "Business Pro Card",
@@ -111,7 +182,23 @@ const CreditCardRecommender = () => {
       min_age: 21,
       credit_score_req: 720,
       joining_bonus: 5000,
-      annual_fee_waiver: "₹3L spend"
+      annual_fee_waiver: "₹3L spend",
+      rewards: {
+        grocery: "1% cashback",
+        fuel: "3% cashback",
+        dining: "2% cashback",
+        online_shopping: "2% cashback",
+        utility_bills: "4% cashback on business utilities",
+        ott_subscriptions: "1% cashback",
+        international: "2% cashback on business travel"
+      },
+      special_benefits: {
+        airport_lounge: "Domestic lounge access",
+        travel_insurance: "Business travel insurance",
+        gst_benefits: "GST payment rewards",
+        expense_management: "Monthly expense reports",
+        corporate_discounts: "B2B platform discounts"
+      }
     },
     {
       name: "Family Rewards Card",
@@ -125,7 +212,23 @@ const CreditCardRecommender = () => {
       min_age: 25,
       credit_score_req: 680,
       joining_bonus: 3000,
-      annual_fee_waiver: "₹1.5L spend"
+      annual_fee_waiver: "₹1.5L spend",
+      rewards: {
+        grocery: "4% cashback up to ₹1500/month",
+        fuel: "2% cashback",
+        dining: "3% cashback",
+        online_shopping: "2% cashback",
+        utility_bills: "2% cashback",
+        ott_subscriptions: "3% cashback",
+        international: "1.5% cashback"
+      },
+      special_benefits: {
+        airport_lounge: "2 complimentary visits/year",
+        travel_insurance: "Family travel insurance",
+        addon_cards: "Free family add-on cards",
+        education_benefits: "Education loan discounts",
+        health_insurance: "Complimentary health checkup"
+      }
     }
   ];
 
@@ -137,7 +240,6 @@ const CreditCardRecommender = () => {
     let scoredCards = creditCards.map(card => {
       let score = 0;
       
-      // Income matching (25 points)
       const incomeValue = {
         'below-25k': 20000,
         '25k-50k': 37500,
@@ -148,7 +250,6 @@ const CreditCardRecommender = () => {
       
       if (incomeValue >= card.min_income) score += 25;
       
-      // Age matching (15 points)
       const ageValue = {
         '18-25': 22,
         '26-35': 30,
@@ -159,7 +260,6 @@ const CreditCardRecommender = () => {
       
       if (ageValue >= card.min_age) score += 15;
       
-      // Credit score matching (25 points)
       const creditScoreValue = {
         'excellent': 780,
         'good': 725,
@@ -170,7 +270,6 @@ const CreditCardRecommender = () => {
       
       if (creditScoreValue >= card.credit_score_req) score += 25;
       
-      // Card usage purpose matching (20 points)
       if (formData.card_usage_purpose === 'business' && card.type === 'Business') score += 20;
       if (formData.card_usage_purpose === 'travel' && card.type === 'Travel') score += 20;
       if (formData.card_usage_purpose === 'cashback' && card.type === 'Cashback') score += 20;
@@ -178,24 +277,21 @@ const CreditCardRecommender = () => {
       if (formData.card_usage_purpose === 'premium' && card.type === 'Premium') score += 20;
       if (formData.card_usage_purpose === 'student' && card.type === 'Entry Level') score += 20;
       
-      // Spending pattern matching (15 points total)
       if (formData.monthly_grocery_spend === 'high' && card.features.some(f => f.includes('Grocery'))) score += 5;
       if (formData.monthly_fuel_spend === 'high' && card.features.some(f => f.includes('Fuel'))) score += 5;
       if (formData.monthly_dining_spend === 'high' && card.best_for.includes('Dining')) score += 5;
       
-      // Lifestyle preferences (10 points)
-      if (formData.international_traveller === 'yes' && card.type === 'Travel') score += 10;
+      if (formData.international_traveller === 'yes-frequent' && card.type === 'Travel') score += 10;
       if (formData.wants_fuel_benefits === 'yes' && card.features.some(f => f.includes('Fuel'))) score += 5;
       if (formData.likes_lounge_access === 'yes' && card.features.some(f => f.includes('Lounge'))) score += 5;
       
-      return { ...card, score: Math.min(score, 100) }; // Cap at 100%
+      return { ...card, score: Math.min(score, 100) };
     });
     
-    // Sort by score and take top 4
     const topCards = scoredCards
       .sort((a, b) => b.score - a.score)
       .slice(0, 4)
-      .filter(card => card.score > 35); // Only show cards with decent match
+      .filter(card => card.score > 35);
     
     setRecommendations(topCards);
     setShowResults(true);
@@ -216,6 +312,8 @@ const CreditCardRecommender = () => {
     });
     setRecommendations([]);
     setShowResults(false);
+    setShowComparison(false);
+    setSelectedCardsForComparison([]);
   };
 
   const isFormComplete = () => {
@@ -223,7 +321,24 @@ const CreditCardRecommender = () => {
     return essentialFields.every(field => formData[field]);
   };
 
-  // Helper function to get OTT spending estimate
+  const toggleCardForComparison = (card) => {
+    setSelectedCardsForComparison(prev => {
+      const isSelected = prev.some(c => c.name === card.name);
+      if (isSelected) {
+        return prev.filter(c => c.name !== card.name);
+      } else if (prev.length < 3) {
+        return [...prev, card];
+      }
+      return prev;
+    });
+  };
+
+  const showComparisonView = () => {
+    if (selectedCardsForComparison.length >= 2) {
+      setShowComparison(true);
+    }
+  };
+
   const getOttSpendingEstimate = () => {
     const spending = formData.monthly_ott_spend;
     if (!spending) return '';
@@ -238,11 +353,9 @@ const CreditCardRecommender = () => {
     return estimates[spending] || '';
   };
 
-  // Header component
   const Header = () => {
     return (
       <header className="bg-gradient-to-r from-teal-700 via-blue-700 to-teal-600 text-white pt-28 pb-16 px-4 md:px-8 lg:px-16 relative overflow-hidden">
-        {/* Decorative elements */}
         <div className="absolute top-0 left-0 w-full h-full opacity-10">
           <div className="absolute top-20 left-10 w-32 h-32 bg-white rounded-full"></div>
           <div className="absolute bottom-10 right-20 w-40 h-40 bg-white rounded-full"></div>
@@ -266,6 +379,208 @@ const CreditCardRecommender = () => {
     );
   };
 
+  const ComparisonView = () => {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 font-sans antialiased">
+        <Header />
+
+        <main className="max-w-7xl mx-auto py-12 px-4 md:py-16 md:px-8 lg:py-20 lg:px-16">
+          <div className="text-center mb-8">
+            <h2 className="text-3xl md:text-4xl font-bold text-gray-800 mb-4">
+              Card Comparison
+            </h2>
+            <p className="text-lg text-gray-600 max-w-2xl mx-auto mb-6">
+              Detailed comparison of your selected credit cards
+            </p>
+            <div className="flex justify-center gap-4">
+              <button 
+                onClick={() => setShowComparison(false)}
+                className="text-blue-600 hover:text-blue-800 font-semibold inline-flex items-center"
+              >
+                <ArrowRight className="w-4 h-4 mr-1 rotate-180" />
+                Back to Results
+              </button>
+              <button 
+                onClick={resetForm}
+                className="text-gray-600 hover:text-gray-800 font-semibold"
+              >
+                Start Over
+              </button>
+            </div>
+          </div>
+
+          <div className="bg-white rounded-2xl shadow-xl overflow-hidden">
+            <div className="bg-gradient-to-r from-teal-600 to-blue-600 text-white p-6">
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div className="font-bold text-lg">Comparison Criteria</div>
+                {selectedCardsForComparison.map((card, index) => (
+                  <div key={index} className="text-center">
+                    <div className="font-bold text-lg">{card.name}</div>
+                    <div className="text-sm opacity-90">{card.bank}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="p-6 border-b border-gray-200">
+              <h3 className="text-xl font-bold text-gray-800 mb-4">Basic Information</h3>
+              <div className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-4 py-3 border-b border-gray-100">
+                  <div className="font-semibold text-gray-700">Card Type</div>
+                  {selectedCardsForComparison.map((card, index) => (
+                    <div key={index} className="text-center">
+                      <span className="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-medium">
+                        {card.type}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+                
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-4 py-3 border-b border-gray-100">
+                  <div className="font-semibold text-gray-700">Annual Fee</div>
+                  {selectedCardsForComparison.map((card, index) => (
+                    <div key={index} className="text-center font-semibold text-green-700 ">
+                      {card.annual_fee === 0 ? (
+                        <span className="text-green-600">FREE</span>
+                      ) : (
+                        <span>₹{card.annual_fee.toLocaleString()}</span>
+                      )}
+                    </div>
+                  ))}
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-4 py-3 border-b border-gray-100">
+                  <div className="font-semibold text-gray-700">Joining Bonus</div>
+                  {selectedCardsForComparison.map((card, index) => (
+                    <div key={index} className="text-center font-semibold text-gray-600">
+                      ₹{card.joining_bonus.toLocaleString()}
+                    </div>
+                  ))}
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-4 py-3">
+                  <div className="font-semibold text-gray-700">Fee Waiver</div>
+                  {selectedCardsForComparison.map((card, index) => (
+                    <div key={index} className="text-center text-sm text-blue-600">
+                      {card.annual_fee_waiver}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="p-6 border-b border-gray-200">
+              <h3 className="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                <DollarSign className="w-5 h-5 mr-2 text-green-600" />
+                Rewards & Cashback
+              </h3>
+              <div className="space-y-4 font-semibold text-gray-700">
+                {[
+                  { key: 'grocery', label: 'Grocery & Supermarkets', icon: ShoppingBag, color: 'text-green-600' },
+                  { key: 'fuel', label: 'Fuel & Petrol', icon: Fuel, color: 'text-orange-600' },
+                  { key: 'dining', label: 'Dining & Restaurants', icon: Coffee, color: 'text-amber-600' },
+                  { key: 'online_shopping', label: 'Online Shopping', icon: Smartphone, color: 'text-blue-600' },
+                  { key: 'utility_bills', label: 'Utility Bills', icon: Home, color: 'text-purple-600' },
+                  { key: 'ott_subscriptions', label: 'OTT Subscriptions', icon: Film, color: 'text-red-600' },
+                  { key: 'international', label: 'International Transactions', icon: Globe, color: 'text-teal-600' }
+                ].map(({ key, label, icon: Icon, color }) => (
+                  <div key={key} className="grid grid-cols-1 md:grid-cols-4 gap-4 py-3 border-b border-gray-100">
+                    <div className="font-semibold text-gray-700 flex items-center">
+                      <Icon className={`w-4 h-4 mr-2 ${color}`} />
+                      {label}
+                    </div>
+                    {selectedCardsForComparison.map((card, index) => (
+                      <div key={index} className="text-center font-medium">
+                        {card.rewards[key]}
+                      </div>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="p-6 border-b border-gray-200">
+              <h3 className="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                <Award className="w-5 h-5 mr-2 text-yellow-600" />
+                Special Benefits
+              </h3>
+              <div className="space-y-4 font-semibold text-gray-700 ">
+                {[
+                  { key: 'airport_lounge', label: 'Airport Lounge Access', icon: Plane },
+                  { key: 'travel_insurance', label: 'Travel Insurance', icon: Shield },
+                  { key: 'fuel_waiver', label: 'Fuel Surcharge Waiver', icon: Fuel },
+                  { key: 'movie_discounts', label: 'Movie & Entertainment', icon: Film },
+                  { key: 'concierge', label: 'Concierge Service', icon: Phone }
+                ].map(({ key, label, icon: Icon }) => (
+                  <div key={key} className="grid grid-cols-1 md:grid-cols-4 gap-4 py-3 border-b border-gray-100">
+                    <div className="font-semibold text-gray-700 flex items-center">
+                      <Icon className="w-4 h-4 mr-2 text-blue-600" />
+                      {label}
+                    </div>
+                    {selectedCardsForComparison.map((card, index) => (
+                      <div key={index} className="text-center">
+                        {card.special_benefits[key] ? (
+                          <div className="flex items-center justify-center">
+                            <Check className="w-4 h-4 text-green-600 mr-1" />
+                            <span className="text-sm text-gray-600">{card.special_benefits[key]}</span>
+                          </div>
+                        ) : (
+                          <div className="flex items-center justify-center">
+                            <X className="w-4 h-4 text-red-500 mr-1" />
+                            <span className="text-sm text-gray-500">Not Available</span>
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="p-6">
+              <h3 className="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                <User className="w-5 h-5 mr-2 text-gray-600" />
+                Eligibility Requirements
+              </h3>
+              <div className="space-y-4 font-semibold text-gray-700 ">
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-4 py-3 border-b border-gray-100">
+                  <div className="font-semibold text-gray-700">Minimum Income</div>
+                  {selectedCardsForComparison.map((card, index) => (
+                    <div key={index} className="text-center font-medium">
+                      ₹{card.min_income.toLocaleString()}/month
+                    </div>
+                  ))}
+                </div>
+                
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-4 py-3 border-b border-gray-100">
+                  <div className="font-semibold text-gray-700">Minimum Age</div>
+                  {selectedCardsForComparison.map((card, index) => (
+                    <div key={index} className="text-center font-medium">
+                      {card.min_age} years
+                    </div>
+                  ))}
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-4 py-3">
+                  <div className="font-semibold text-gray-700">Credit Score Required</div>
+                  {selectedCardsForComparison.map((card, index) => (
+                    <div key={index} className="text-center font-medium">
+                      {card.credit_score_req}+
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    );
+  };
+
+  if (showComparison) {
+    return <ComparisonView />;
+  }
+
   if (showResults) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 font-sans antialiased">
@@ -279,13 +594,29 @@ const CreditCardRecommender = () => {
             <p className="text-lg text-gray-600 max-w-2xl mx-auto">
               Based on your preferences, here are the best credit cards for you
             </p>
-            <button 
-              onClick={resetForm}
-              className="mt-4 text-blue-600 hover:text-blue-800 font-semibold inline-flex items-center"
-            >
-              <ArrowRight className="w-4 h-4 mr-1 rotate-180" />
-              Start Over
-            </button>
+            <div className="flex justify-center gap-4 mt-6">
+              <button 
+                onClick={resetForm}
+                className="text-blue-600 hover:text-blue-800 font-semibold inline-flex items-center"
+              >
+                <ArrowRight className="w-4 h-4 mr-1 rotate-180" />
+                Start Over
+              </button>
+              {selectedCardsForComparison.length >= 2 && (
+                <button
+                  onClick={showComparisonView}
+                  className="bg-white rounded-2xl border border-gray-200 shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden text-sm ${selectedIds.includes(card.id)"
+                >
+                  <BarChart3 className="w-4 h-4 mr-2" />
+                  Compare Selected ({selectedCardsForComparison.length})
+                </button>
+              )}
+            </div>
+            {selectedCardsForComparison.length > 0 && (
+              <div className="mt-4 text-sm text-gray-500">
+                Select up to 3 cards to compare • {selectedCardsForComparison.length}/3 selected
+              </div>
+            )}
           </div>
 
           {recommendations.length === 0 ? (
@@ -293,129 +624,140 @@ const CreditCardRecommender = () => {
               <div className="w-24 h-24 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-6">
                 <CreditCard className="w-12 h-12 text-blue-600" />
               </div>
-              <h3 className="text-2xl font-bold text-gray-800 mb-4">No Perfect Matches Found</h3>
-              <p className="text-gray-600 mb-6 max-w-md mx-auto">
-                Based on your current profile, we couldn't find cards that meet all your criteria. Consider building your credit score or starting with a basic card.
+                           <h3 className="text-2xl font-bold text-gray-800 mb-3">No Perfect Match Found</h3>
+              <p className="text-gray-600 mb-6">
+                We couldn't find cards that match all your criteria perfectly. Try adjusting your preferences.
               </p>
-              <button 
+              <button
                 onClick={resetForm}
-                className="bg-gradient-to-r from-teal-600 to-blue-600 text-white px-8 py-3 rounded-xl hover:from-teal-700 hover:to-blue-700 transition-all duration-200 font-semibold"
+                className="bg-gradient-to-r from-blue-600 to-teal-600 text-white px-6 py-3 rounded-lg hover:from-blue-700 hover:to-teal-700 transition-all duration-200 font-semibold"
               >
-                Try Different Criteria
+                Try Again
               </button>
             </div>
           ) : (
-            <div className="space-y-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
               {recommendations.map((card, index) => (
-                <div key={index} className="bg-white rounded-2xl p-10 shadow-lg hover:shadow-xl transition-all duration-300">
-                  <div className="flex items-start justify-between mb-8">
-                    <div className="flex items-start space-x-4">
-                      {index === 0 && (
-                        <div className="bg-yellow-100 text-yellow-600 px-4 py-2 rounded-full text-sm font-semibold flex items-center">
-                          <Star className="w-4 h-4 mr-1 fill-current" />
-                          Best Match
-                        </div>
-                      )}
-                    </div>
-                    <div className="text-right">
-                      <div className="text-4xl font-bold text-green-600">{card.reward_rate}</div>
-                      <div className="text-sm text-gray-500">Reward Rate</div>
-                    </div>
-                  </div>
-
-                  <div className="mb-8">
-                    <h3 className="text-4xl font-bold text-gray-900 mb-3">{card.name}</h3>
-                    <div className="flex items-center space-x-4">
-                      <span className="text-xl text-gray-600 font-medium">{card.bank}</span>
-                      <span className="bg-blue-100 text-blue-800 text-base px-4 py-2 rounded-full font-medium">
+                <div 
+                  key={index} 
+                  className={`bg-white rounded-2xl shadow-lg overflow-hidden border-2 transition-all duration-200 ${selectedCardsForComparison.some(c => c.name === card.name) ? 'border-blue-500 ring-2 ring-blue-200' : 'border-transparent'}`}
+                >
+                  <div className="bg-gradient-to-r from-blue-600 to-teal-600 text-white p-6">
+                    <div className="flex justify-between items-start">
+                      <div>
+                        <h3 className="text-xl font-bold">{card.name}</h3>
+                        <p className="text-blue-100 text-sm">{card.bank}</p>
+                      </div>
+                      <div className="bg-white bg-opacity-20 rounded-lg px-2 py-1 text-xs font-semibold">
                         {card.type}
-                      </span>
+                      </div>
                     </div>
                   </div>
-
-                  <div className="grid md:grid-cols-4 gap-8 mb-10">
-                    <div>
-                      <h4 className="font-bold text-gray-900 mb-4 text-xl">Key Features</h4>
-                      <ul className="space-y-3">
-                        {card.features.slice(0, 4).map((feature, idx) => (
-                          <li key={idx} className="text-gray-600 flex items-center">
-                            <div className="w-2 h-2 bg-blue-600 rounded-full mr-4 flex-shrink-0"></div>
-                            {feature}
+                  
+                  <div className="p-6">
+                    <div className="flex justify-between items-center mb-4">
+                      <div>
+                        <div className="text-sm text-gray-700">Annual Fee</div>
+                        <div className="text-lg font-bold text-gray-700">
+                          {card.annual_fee === 0 ? 'FREE' : `₹${card.annual_fee}`}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-sm text-gray-500">Reward Rate</div>
+                        <div className="text-lg font-bold text-green-600">{card.reward_rate}</div>
+                      </div>
+                    </div>
+                    
+                    <div className="mb-4">
+                      <div className="text-sm text-gray-500 mb-2">Best For</div>
+                      <div className="flex flex-wrap gap-2">
+                        {card.best_for.slice(0, 3).map((use, i) => (
+                          <span key={i} className="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded">
+                            {use}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                    
+                    <div className="mb-6">
+                      <div className="text-sm text-gray-500 mb-2">Top Features</div>
+                      <ul className="space-y-2">
+                        {card.features.slice(0, 3).map((feature, i) => (
+                          <li key={i} className="flex items-start">
+                            <Check className="w-4 h-4 text-green-500 mt-0.5 mr-2 flex-shrink-0" />
+                            <span className="text-sm">{feature}</span>
                           </li>
                         ))}
                       </ul>
                     </div>
                     
-                    <div>
-                      <h4 className="font-bold text-gray-900 mb-4 text-xl">Best For</h4>
-                      <div className="flex flex-wrap gap-2">
-                        {card.best_for.map((category, idx) => (
-                          <span key={idx} className="bg-gray-100 text-gray-700 text-sm px-3 py-2 rounded-full">
-                            {category}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div>
-                      <h4 className="font-bold text-gray-900 mb-4 text-xl">Fees & Benefits</h4>
-                      <div className="text-gray-600 space-y-3">
-                        <div className="flex justify-between">
-                          <span>Annual Fee:</span>
-                          <span className="font-semibold">₹{card.annual_fee.toLocaleString()}</span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span>Joining Bonus:</span>
-                          <span className="font-semibold text-green-600">₹{card.joining_bonus.toLocaleString()}</span>
-                        </div>
-                        <div className="text-sm text-blue-600">
-                          Fee Waiver: {card.annual_fee_waiver}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div>
-                      <h4 className="font-bold text-gray-900 mb-4 text-xl">Eligibility</h4>
-                      <div className="text-gray-600 space-y-3">
-                        <div className="flex justify-between">
-                          <span>Min Income:</span>
-                          <span className="font-semibold">₹{card.min_income.toLocaleString()}</span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span>Min Age:</span>
-                          <span className="font-semibold">{card.min_age} years</span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span>Credit Score:</span>
-                          <span className="font-semibold">{card.credit_score_req}+</span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="pt-8 border-t border-gray-200 flex justify-between items-center">
-                    <div className="flex items-center text-base text-gray-500">
-                      <div className="flex items-center">
-                        <div className="w-3 h-3 bg-green-500 rounded-full mr-3"></div>
-                        Match Score: {card.score}%
-                      </div>
-                    </div>
-                    <button className="bg-gradient-to-r from-teal-600 to-blue-600 text-white px-10 py-4 rounded-xl hover:from-teal-700 hover:to-blue-700 transition-all duration-200 font-semibold inline-flex items-center text-lg">
-                      Apply Now
-                      <ArrowRight className="w-5 h-5 ml-3" />
+                    <button
+                      onClick={() => toggleCardForComparison(card)}
+                      className={`w-full py-2 rounded-lg font-medium flex items-center justify-center ${selectedCardsForComparison.some(c => c.name === card.name) ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-800 hover:bg-gray-200'}`}
+                    >
+                      {selectedCardsForComparison.some(c => c.name === card.name) ? (
+                        <>
+                          <Check className="w-4 h-4 mr-2" />
+                          Selected
+                        </>
+                      ) : (
+                        <>
+                          <ArrowUpDown className="w-4 h-4 mr-2" />
+                          Compare
+                        </>
+                      )}
                     </button>
                   </div>
                 </div>
               ))}
             </div>
           )}
+          
+          <div className="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+            <h3 className="text-xl font-bold text-gray-800 mb-6">How We Selected These Cards</h3>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="flex items-start">
+                <div className="bg-blue-100 p-3 rounded-lg mr-4">
+                  <Calculator className="w-6 h-6 text-blue-600" />
+                </div>
+                <div>
+                  <h4 className="font-semibold text-gray-800 mb-2">Spending Analysis</h4>
+                  <p className="text-gray-600 text-sm">
+                    We matched cards with high rewards in categories where you spend the most.
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-start">
+                <div className="bg-teal-100 p-3 rounded-lg mr-4">
+                  <User className="w-6 h-6 text-teal-600" />
+                </div>
+                <div>
+                  <h4 className="font-semibold text-gray-800 mb-2">Lifestyle Fit</h4>
+                  <p className="text-gray-600 text-sm">
+                    Cards were selected based on your travel habits, dining preferences, and lifestyle.
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-start">
+                <div className="bg-purple-100 p-3 rounded-lg mr-4">
+                  <Shield className="w-6 h-6 text-purple-600" />
+                </div>
+                <div>
+                  <h4 className="font-semibold text-gray-800 mb-2">Eligibility</h4>
+                  <p className="text-gray-600 text-sm">
+                    We ensured recommended cards match your income, credit score, and other requirements.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
         </main>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 font-sans antialiased">
+     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 font-sans antialiased">
       <Header />
       
       <main className="max-w-5xl mx-auto py-12 px-4 md:py-16 md:px-8 lg:py-20 lg:px-16">
@@ -659,7 +1001,7 @@ const CreditCardRecommender = () => {
             </div>
 
             {/* Lifestyle & Preferences Section */}
-            <div className="bg-gradient-to-r from-purple-50 to-indigo-50 rounded-xl p-6">
+            <div className="bg-gradient-to-r from-teal-50 to-indigo-50 rounded-xl p-6">
               <h3 className="text-2xl font-bold text-gray-800 mb-6 flex items-center">
                 <Globe className="w-6 h-6 mr-3 text-indigo-600" />
                 Lifestyle & Preferences
@@ -674,7 +1016,7 @@ const CreditCardRecommender = () => {
                   <select
                     value={formData.international_traveller}
                     onChange={(e) => updateFormData('international_traveller', e.target.value)}
-                    className="w-full px-4 py-3 block font-bold text-gray-800 mb-3 border border-gray-1000 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all block font-bold text-gray-800 mb-3"
+                    className="w-full px-4 py-3 block font-bold text-gray-800 mb-3 border border-gray-700 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all block font-bold text-gray-800 mb-3"
                   >
                     <option value="">Select frequency</option>
                     <option value="yes-frequent">Frequent (4+ trips/year)</option>

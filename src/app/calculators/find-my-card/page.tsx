@@ -36,10 +36,17 @@ interface FullUserInput {
 interface CardRecommendation {
   card_id: number;
   card_name: string;
+  bank: string;
+  annual_fee: number;
+  reward_rate: string;
+  type: string;
+  best_for: string[];
+  features: string[];
   score: number;
   estimated_monthly_reward_inr: number;
-  reasons?: string[];
+  reasons: string[];
 }
+
 
 const CreditCardRecommender = () => {
   const [formData, setFormData] = useState({
@@ -153,11 +160,19 @@ const CreditCardRecommender = () => {
     setLoading(true);
     try {
       const payload = mapToBackend();
-      const res = await fetch('http://localhost:8000/api/recommend', {
+      const res = await fetch('https://jx9w6qs8-8000.inc1.devtunnels.ms/api/recommend', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
+      // console.log("Status:", res.status);
+      // console.log("Headers:", Object.fromEntries(res.headers.entries()));
+
+      // if (!res.ok) throw new Error(`Server error: ${res.status}`);
+
+      // // Get raw text first
+      // const rawText = await res.text();
+      // console.log("Raw Response Text:", rawText);
       if (!res.ok) throw new Error(`Server error: ${res.status}`);
       const data: CardRecommendation[] = await res.json();
       setRecommendations(data);
@@ -287,7 +302,7 @@ const CreditCardRecommender = () => {
                 <div className="font-bold text-lg">Comparison Criteria</div>
                 {selectedCardsForComparison.map((card, index) => (
                   <div key={index} className="text-center">
-                    <div className="font-bold text-lg">{card.name}</div>
+                    <div className="font-bold text-lg">{card.card_name}</div>
                     <div className="text-sm opacity-90">{card.bank}</div>
                   </div>
                 ))}
@@ -512,12 +527,12 @@ const CreditCardRecommender = () => {
               {recommendations.map((card, index) => (
                 <div 
                   key={index} 
-                  className={`bg-white rounded-2xl shadow-lg overflow-hidden border-2 transition-all duration-200 ${selectedCardsForComparison.some(c => c.name === card.name) ? 'border-blue-500 ring-2 ring-blue-200' : 'border-transparent'}`}
+                  className={`bg-white rounded-2xl shadow-lg overflow-hidden border-2 transition-all duration-200 ${selectedCardsForComparison.some(c => c.card_name === card.card_name) ? 'border-blue-500 ring-2 ring-blue-200' : 'border-transparent'}`}
                 >
                   <div className="bg-gradient-to-r from-blue-600 to-teal-600 text-white p-6">
                     <div className="flex justify-between items-start">
                       <div>
-                        <h3 className="text-xl font-bold">{card.name}</h3>
+                        <h3 className="text-xl font-bold">{card.card_name}</h3>
                         <p className="text-blue-100 text-sm">{card.bank}</p>
                       </div>
                       <div className="bg-white bg-opacity-20 rounded-lg px-2 py-1 text-xs font-semibold">
@@ -567,7 +582,7 @@ const CreditCardRecommender = () => {
                       onClick={() => toggleCardForComparison(card)}
                       className={`w-full py-2 rounded-lg font-medium flex items-center justify-center ${selectedCardsForComparison.some(c => c.name === card.name) ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-800 hover:bg-gray-200'}`}
                     >
-                      {selectedCardsForComparison.some(c => c.name === card.name) ? (
+                      {selectedCardsForComparison.some(c => c.name === card.card_name) ? (
                         <>
                           <Check className="w-4 h-4 mr-2" />
                           Selected

@@ -254,7 +254,7 @@ const Header = () => (
         </div>
         <div className="max-w-7xl mx-auto text-center relative z-10">
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold mb-4 leading-tight">
-                Fixed Deposit Guide 💰
+                Fixed Deposit Guide
             </h1>
             <p className="text-lg md:text-xl text-teal-100 max-w-3xl mx-auto">
                 Everything you need to know about Fixed Deposits - rates, types, benefits, and how to invest.
@@ -826,7 +826,7 @@ export default function FDInfoPage() {
     // Given the previous code had process.env.NEXT_PUBLIC_API_BASE_URL, I'll use that.
     // If you intend to use the local one 'http://127.0.0.1:8000/fds/', replace it back.
     // For consistency with the full code you provided earlier, I'll assume it means to use the env variable.
-    const API_ENDPOINT = `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/v1/fd/all`; // This path was in your original, full code.
+    const API_ENDPOINT = 'https://0r24ppfh-8000.inc1.devtunnels.ms/fds/'; // This path was in your original, full code.
 
     useEffect(() => {
         const fetchData = async () => {

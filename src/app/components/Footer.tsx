@@ -37,12 +37,7 @@ export default function Footer() {
               >
                 Contact
               </a>
-              <a 
-                href="/blog" 
-                className="block text-blue-100 hover:text-white transition-colors duration-200 text-lg hover:translate-x-1 transform transition-transform"
-              >
-                Blog
-              </a>
+          
               <a 
                 href="/terms" 
                 className="block text-blue-100 hover:text-white transition-colors duration-200 text-lg hover:translate-x-1 transform transition-transform"

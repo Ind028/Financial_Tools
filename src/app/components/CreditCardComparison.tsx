@@ -2,49 +2,88 @@
 import LoadingSpinner from '@/components/ui/Loading';
 import { Disclosure } from '@headlessui/react';
 import { ChevronDownIcon } from '@heroicons/react/20/solid';
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useMemo } from "react";
 import { useQuery } from '@tanstack/react-query';
 import { fetchCards } from '@/lib/api';
+
 type Card = {
   id: number;
   name: string;
   issuer: string;
-  annualFee: string;
-  rewards: string;
-  eligibility: string;
-  benefits: string[];
+  issuing_bank_name?: string;
+  annual_fee?: string;
+  base_reward_rate?: string;
+  employment_status?: string;
+  other?: string[];
   image?: string;
   rating?: number;
+  comments_and_description?: string;
+  cash_withdrawal_fee?: string;
+  interest_rate_apr?: string;
+  reward_cap?: string;
+  card_network?: string;
+  card_type?: string;
+  joining_fee?: string;
+  online_spends_reward?: string;
+  minimum_age?: number;
+  processing_fee?: string;
+  credit_limit?: string;
+  foreign_transaction_fee?: string;
+  late_payment_fee?: string;
+  overlimit_fee?: string;
+  balance_transfer_fee?: string;
+  fuel_surcharge_waiver?: boolean;
+  welcome_bonus?: string;
+  milestone_benefits?: string[];
+  insurance_coverage?: string[];
+  lounge_access?: string;
+  concierge_service?: boolean;
+  created_at?: string;
+  updated_at?: string;
+  // Additional fields for transformed data
+  rewards?: string;
+  eligibility?: string;
+  benefits?: string[];
   highlightFeature?: string;
-  processingFee?: string;
-  interestRate?: string;
-  creditLimit?: string;
   cardNetwork?: string;
   cardType?: string;
+  interestRate?: string;
+  creditLimit?: string;
   joiningFee?: string;
   cashback?: string;
   minAge?: number;
+  processingFee?: string;
 };
-const FEATURES = [
-  { key: "issuer", label: "Bank/Issuer" },
-  { key: "annualFee", label: "Annual Fee" },
-  { key: "processingFee", label: "Processing Fee" },
-  { key: "interestRate", label: "Interest Rate" },
-  { key: "creditLimit", label: "Credit Limit" },
-  { key: "rewards", label: "Reward Rate" },
-  { key: "eligibility", label: "Eligibility" },
-  { key: "benefits", label: "Key Benefits" },
-];
+
+type FilterValues = {
+  issuer: string;
+  cardNetwork: string;
+  cardType: string;
+  annualFee: string;
+  joiningFee: string;
+  processingFee: string;
+  interestRate: string;
+  creditLimit: string;
+  rewards: string;
+  benefits: string;
+  eligibility: string;
+  minAge: string;
+  income: string;
+  creditScore: string;
+  employmentStatus: string;
+  suitableFor: string;
+  cashback: string;
+};
+
 function getCardNameFromURL(url: string): string {
   try {
     const parts = url.split('/');
-    const filename = parts.filter(Boolean).pop(); // handles trailing slashes
+    const filename = parts.filter(Boolean).pop();
     if (!filename) return 'Unnamed Card';
 
     const decoded = decodeURIComponent(filename);
     const withoutExtension = decoded.replace(/\.(jpg|jpeg|png|webp)$/i, '');
 
-    // Split by common delimiters and capitalize
     const name = withoutExtension
       .split(/[-_]+/)
       .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
@@ -57,74 +96,115 @@ function getCardNameFromURL(url: string): string {
   }
 }
 
-
 function transformCard(cardFromApi: any): Card {
   const imageUrl = cardFromApi.image;
   const nameFromImage = imageUrl ? getCardNameFromURL(imageUrl) : '';
+  
   return {
     id: cardFromApi.id,
     name: cardFromApi.name || nameFromImage || "Unnamed Card",
     issuer: cardFromApi.issuer || cardFromApi.issuing_bank_name || "Unknown Issuer",
-    annualFee: cardFromApi.annual_fee?.toString() || "N/A",
+    issuing_bank_name: cardFromApi.issuing_bank_name || cardFromApi.issuer,
+    annual_fee: cardFromApi.annual_fee?.toString() || "N/A",
+    base_reward_rate: cardFromApi.base_reward_rate || "N/A",
     rewards: cardFromApi.base_reward_rate || "N/A",
+    employment_status: cardFromApi.employment_status,
     eligibility: cardFromApi.employment_status || "N/A",
+    other: cardFromApi.other || [],
     benefits: cardFromApi.other || [],
     image: cardFromApi.image,
-    rating: cardFromApi.rating || 4, // fallback
+    rating: cardFromApi.rating || 4,
+    comments_and_description: cardFromApi.comments_and_description,
     highlightFeature: cardFromApi.comments_and_description || "",
-    processingFee: cardFromApi.cash_withdrawal_fee || "",
+    cash_withdrawal_fee: cardFromApi.cash_withdrawal_fee || "",
+    processing_fee: cardFromApi.processing_fee || cardFromApi.cash_withdrawal_fee || "",
+    processingFee: cardFromApi.processing_fee || cardFromApi.cash_withdrawal_fee || "",
+    interest_rate_apr: cardFromApi.interest_rate_apr?.toString(),
     interestRate: cardFromApi.interest_rate_apr?.toString() || "",
+    reward_cap: cardFromApi.reward_cap,
     creditLimit: cardFromApi.reward_cap || "",
+    card_network: cardFromApi.card_network,
     cardNetwork: cardFromApi.card_network,
+    card_type: cardFromApi.card_type,
     cardType: cardFromApi.card_type,
+    joining_fee: cardFromApi.joining_fee?.toString(),
     joiningFee: cardFromApi.joining_fee?.toString(),
+    online_spends_reward: cardFromApi.online_spends_reward,
     cashback: cardFromApi.online_spends_reward || "",
+    minimum_age: cardFromApi.minimum_age,
     minAge: cardFromApi.minimum_age || 18,
+    // Additional fields
+    foreign_transaction_fee: cardFromApi.foreign_transaction_fee,
+    late_payment_fee: cardFromApi.late_payment_fee,
+    overlimit_fee: cardFromApi.overlimit_fee,
+    balance_transfer_fee: cardFromApi.balance_transfer_fee,
+    fuel_surcharge_waiver: cardFromApi.fuel_surcharge_waiver,
+    welcome_bonus: cardFromApi.welcome_bonus,
+    milestone_benefits: cardFromApi.milestone_benefits || [],
+    insurance_coverage: cardFromApi.insurance_coverage || [],
+    lounge_access: cardFromApi.lounge_access,
+    concierge_service: cardFromApi.concierge_service,
+    created_at: cardFromApi.created_at,
+    updated_at: cardFromApi.updated_at,
   };
 }
-
 
 export default function CreditCardComparison() {
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [expandedCard, setExpandedCard] = useState<number | null>(null);
   const [filterCategory, setFilterCategory] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
-  const [filters, setFilters] = useState<Record<string, string>>({
+  const [sortBy, setSortBy] = useState<string>("newest");
+  
+  // Pagination states
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage] = useState(12);
+  
+  const [filters, setFilters] = useState<FilterValues>({
     issuer: "",
     cardNetwork: "",
     cardType: "",
     annualFee: "",
+    joiningFee: "",
+    processingFee: "",
+    interestRate: "",
+    creditLimit: "",
+    rewards: "",
+    benefits: "",
+    eligibility: "",
     minAge: "",
-    cashback: ""
+    income: "",
+    creditScore: "",
+    employmentStatus: "",
+    suitableFor: "",
+    cashback: "",
   });
-  // const [CARDS, setCARDS] = useState<Card[]>([]);
-  // const [error, setError] = useState<string | null>(null);
-  // const [loading, setLoading] = useState<boolean>(true);
 
-  // useEffect(() => {
-  //   const fetchCards = async () => {
-  //     try {
-  //       const res = await fetch("https://jx9w6qs8-8000.inc1.devtunnels.ms/credit-card");
-  //       console.log("✅ Response object:", res);
-  //       if (!res.ok) {
-  //         throw new Error(`Failed to fetch: ${res.statusText}`);
-  //       }
-  //       const data: Card[] = await res.json();
-  //       console.log("Fetched Cards:", data);
-  //       const transformedCards = data.map(transformCard); // ✅ use the function
-  //       console.log("Fetched Cards:", transformedCards);
-  //       setCARDS(transformedCards);
-  //       // setCARDS(data);
-  //     } catch (err: any) {
-  //       console.error("Error fetching cards:", err.message);
-  //       setError(err.message || "Unknown error");
-  //     } finally {
-  //       setLoading(false);
-  //     }
-  //   };
+  const clearFilters = () => {
+    setFilters({
+      issuer: "",
+      cardNetwork: "",
+      cardType: "",
+      annualFee: "",
+      joiningFee: "",
+      processingFee: "",
+      interestRate: "",
+      creditLimit: "",
+      rewards: "",
+      benefits: "",
+      eligibility: "",
+      minAge: "",
+      income: "",
+      creditScore: "",
+      employmentStatus: "",
+      suitableFor: "",
+      cashback: "",
+    });
+    setSearchQuery("");
+    setFilterCategory("all");
+    setSortBy("newest");
+  };
 
-  //   fetchCards();
-  // }, []);
   const {
     data: rawCards,
     isLoading,
@@ -138,8 +218,6 @@ export default function CreditCardComparison() {
   // ✅ Transform data
   const CARDS: Card[] = rawCards?.map(transformCard) ?? [];
 
-
-
   const toggleCard = (id: number) => {
     setSelectedIds((prev) =>
       prev.includes(id) ? prev.filter((cardId) => cardId !== id) : [...prev, id]
@@ -152,46 +230,106 @@ export default function CreditCardComparison() {
 
   const maxCompare = 3;
 
-  const handleFilterChange = (filterName: string, value: string) => {
+  const handleFilterChange = (filterName: keyof FilterValues, value: string) => {
     setFilters((prev) => ({
       ...prev,
       [filterName]: value
     }));
   };
 
-  const filteredCards = CARDS.filter((card) => {
-    let categoryMatch = true;
-    if (filterCategory === "premium") {
-      categoryMatch = parseInt(card.annualFee.replace(/[₹,]/g, "")) > 2000;
-    } else if (filterCategory === "entry") {
-      categoryMatch = parseInt(card.annualFee.replace(/[₹,]/g, "")) <= 1000;
-    } else if (filterCategory === "travel") {
-      categoryMatch = card.highlightFeature?.includes("Travel") ||
-        card.benefits.some((b) => b.toLowerCase().includes("travel") || b.toLowerCase().includes("lounge"));
-    }
+  const handleRadioFilterChange = (filterName: keyof FilterValues, value: string) => {
+    setFilters((prev) => ({
+      ...prev,
+      [filterName]: value
+    }));
+  };
 
-    const searchMatch = card.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      card.issuer.toLowerCase().includes(searchQuery.toLowerCase());
+  const filteredCards = useMemo(() => {
+    return CARDS.filter((card) => {
+      let categoryMatch = true;
+      if (filterCategory === "premium") {
+        categoryMatch = parseInt(card.annual_fee?.replace(/[₹,]/g, "") || "0") > 2000;
+      } else if (filterCategory === "entry") {
+        categoryMatch = parseInt(card.annual_fee?.replace(/[₹,]/g, "") || "0") <= 1000;
+      } else if (filterCategory === "travel") {
+        categoryMatch = card.highlightFeature?.includes("Travel") ||
+          (card.benefits || []).some((b: string) => b.toLowerCase().includes("travel") || b.toLowerCase().includes("lounge"));
+      }
 
-    const issuerMatch = !filters.issuer || card.issuer === filters.issuer;
-    const networkMatch = !filters.cardNetwork || card.cardNetwork === filters.cardNetwork;
-    const typeMatch = !filters.cardType || card.cardType === filters.cardType;
-    const ageMatch = !filters.minAge || (card.minAge && card.minAge >= parseInt(filters.minAge));
-    const cashbackMatch = !filters.cashback || (card.cashback && card.cashback.includes(filters.cashback));
+      const searchMatch = card.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        card.issuer.toLowerCase().includes(searchQuery.toLowerCase());
+      
+      const issuerMatch = !filters.issuer || card.issuer === filters.issuer;
+      const networkMatch = !filters.cardNetwork || card.cardNetwork === filters.cardNetwork;
+      const typeMatch = !filters.cardType || card.cardType === filters.cardType;
+      const ageMatch = !filters.minAge || (card.minAge && card.minAge >= parseInt(filters.minAge));
+      const cashbackMatch = !filters.cashback || (card.cashback && card.cashback.includes(filters.cashback));
+      const joiningFeeMatch = !filters.joiningFee || (card.joiningFee && parseInt(card.joiningFee.replace(/[₹,]/g, "")) <= parseInt(filters.joiningFee));
+      const processingFeeMatch = !filters.processingFee || (card.processingFee && parseInt(card.processingFee.replace(/[₹,]/g, "")) <= parseInt(filters.processingFee));
+      const interestRateMatch = !filters.interestRate || (card.interestRate && parseFloat(card.interestRate) <= parseFloat(filters.interestRate));
+      const creditLimitMatch = !filters.creditLimit || (card.creditLimit && parseInt(card.creditLimit.replace(/[₹,]/g, "")) >= parseInt(filters.creditLimit));
+      const rewardsMatch = !filters.rewards || (card.rewards && parseFloat(card.rewards) >= parseFloat(filters.rewards));
+      const benefitsMatch = !filters.benefits || (card.benefits || []).some((b: string) => b.toLowerCase().includes(filters.benefits.toLowerCase()));
+      const eligibilityMatch = !filters.eligibility || (card.eligibility && card.eligibility.toLowerCase().includes(filters.eligibility.toLowerCase()));
+      const incomeMatch = !filters.income; // Need to add income field to Card type if needed
+      const creditScoreMatch = !filters.creditScore; // Need to add creditScore field to Card type if needed
+      const employmentMatch = !filters.employmentStatus || (card.eligibility && card.eligibility.toLowerCase().includes(filters.employmentStatus.toLowerCase()));
+      const suitableMatch = !filters.suitableFor; // Need to add suitableFor field to Card type if needed
 
-    let feeMatch = true;
-    if (filters.annualFee === "low") {
-      feeMatch = parseInt(card.annualFee.replace(/[₹,]/g, "")) <= 1000;
-    } else if (filters.annualFee === "medium") {
-      feeMatch = parseInt(card.annualFee.replace(/[₹,]/g, "")) > 1000 && parseInt(card.annualFee.replace(/[₹,]/g, "")) <= 5000;
-    } else if (filters.annualFee === "high") {
-      feeMatch = parseInt(card.annualFee.replace(/[₹,]/g, "")) > 5000;
-    }
+      let feeMatch = true;
+      if (filters.annualFee === "low") {
+        feeMatch = parseInt(card.annual_fee?.replace(/[₹,]/g, "") || "0") <= 1000;
+      } else if (filters.annualFee === "medium") {
+        feeMatch = parseInt(card.annual_fee?.replace(/[₹,]/g, "") || "0") > 1000 && parseInt(card.annual_fee?.replace(/[₹,]/g, "") || "0") <= 5000;
+      } else if (filters.annualFee === "high") {
+        feeMatch = parseInt(card.annual_fee?.replace(/[₹,]/g, "") || "0") > 5000;
+      }
 
-    return categoryMatch && searchMatch && issuerMatch && networkMatch && typeMatch && ageMatch && cashbackMatch && feeMatch;
-  });
+      return (
+        categoryMatch &&
+        searchMatch &&
+        issuerMatch &&
+        networkMatch &&
+        typeMatch &&
+        ageMatch &&
+        cashbackMatch &&
+        feeMatch &&
+        joiningFeeMatch &&
+        processingFeeMatch &&
+        interestRateMatch &&
+        creditLimitMatch &&
+        rewardsMatch &&
+        benefitsMatch &&
+        eligibilityMatch &&
+        incomeMatch &&
+        creditScoreMatch &&
+        employmentMatch &&
+        suitableMatch
+      );
+    });
+  }, [CARDS, filterCategory, searchQuery, filters]);
+
+  const sortedCards = useMemo(() => {
+    return [...filteredCards].sort((a, b) => {
+      const dateA = new Date(a.created_at || a.updated_at || 0).getTime();
+      const dateB = new Date(b.created_at || b.updated_at || 0).getTime();
+      return sortBy === "newest" ? dateB - dateA : dateA - dateB;
+    });
+  }, [filteredCards, sortBy]);
+
+  const paginatedCards = sortedCards.slice(0, currentPage * itemsPerPage);
+  const canLoadMore = sortedCards.length > paginatedCards.length;
 
   const selectedCards = CARDS.filter((card) => selectedIds.includes(card.id));
+
+  const FEATURES = useMemo(() => {
+    if (selectedCards.length === 0) return [];
+    const keys = Object.keys(selectedCards[0]);
+    return keys.map(key => ({
+      key,
+      label: key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())
+    }));
+  }, [selectedCards]);
 
   const clearAll = () => {
     setSelectedIds([]);
@@ -200,8 +338,19 @@ export default function CreditCardComparison() {
       cardNetwork: "",
       cardType: "",
       annualFee: "",
+      joiningFee: "",
+      processingFee: "",
+      interestRate: "",
+      creditLimit: "",
+      rewards: "",
+      benefits: "",
+      eligibility: "",
       minAge: "",
-      cashback: ""
+      income: "",
+      creditScore: "",
+      employmentStatus: "",
+      suitableFor: "",
+      cashback: "",
     });
     setSearchQuery("");
     setFilterCategory("all");
@@ -236,6 +385,23 @@ export default function CreditCardComparison() {
       comparisonRef.current.scrollIntoView({ behavior: 'smooth' });
     }
   };
+
+  if (isError) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center">
+        <div className="text-center">
+          <h2 className="text-2xl font-bold text-red-600">Error Loading Cards</h2>
+          <p className="text-gray-600 mt-2">{(error as Error).message}</p>
+          <button 
+            onClick={() => window.location.reload()}
+            className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg"
+          >
+            Try Again
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
@@ -280,55 +446,67 @@ export default function CreditCardComparison() {
 
         {/* Search and Filter Section */}
         <div className="mb-8 bg-gradient-to-br from-white to-gray-50 rounded-2xl shadow-md p-6 border border-gray-100">
-
-          {/* Search Bar */}
-
-
           {/* Filter Dropdowns */}
           <div className="space-y-4">
-            {/* Quick Filters */}
+            {/* Quick Filters Header */}
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-base font-bold text-gray-800 tracking-wide">Filters</h3>
-              <button
-                onClick={clearAll}
-                className="text-sm font-semibold text-teal-600 hover:text-teal-700 hover:underline"
-              >
-                CLEAR ALL
-              </button>
+              <div className="flex gap-4 items-center">
+                <select
+                  value={sortBy}
+                  onChange={e => setSortBy(e.target.value)}
+                  className="text-sm border border-gray-300 rounded-lg px-2 py-1 bg-white text-gray-700 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                  aria-label="Sort cards"
+                >
+                  <option value="newest">Newest First</option>
+                  <option value="oldest">Oldest First</option>
+                </select>
+                <button
+                  onClick={clearAll}
+                  className="text-sm font-semibold text-teal-600 hover:text-teal-700 hover:underline"
+                  aria-label="Clear all filters"
+                >
+                  CLEAR ALL
+                </button>
+              </div>
             </div>
 
-
-            {/* Card Categories Section */}
             <div className="border-t border-gray-200 pt-4 mt-4"></div>
+            
+            {/* Filter Groups */}
             <div className="flex flex-wrap gap-6 items-start">
               {/* Card Types Filter */}
               <div className="flex flex-col min-w-[200px]">
                 <Disclosure>
                   {({ open }) => (
                     <>
-                      <Disclosure.Button className="flex items-center justify-between w-full text-left text-sm font-semibold text-gray-700 py-1.5 px-2 bg-gray-100 hover:bg-gray-200 rounded-lg">
+                      <Disclosure.Button 
+                        className="flex items-center justify-between w-full text-left text-sm font-semibold text-gray-700 py-1.5 px-2 bg-gray-100 hover:bg-gray-200 rounded-lg"
+                        aria-expanded={open}
+                        aria-controls="card-types-filter"
+                      >
                         <span>CARD TYPES</span>
                         <ChevronDownIcon className={`${open ? 'transform rotate-180' : ''} h-5 w-5 text-gray-400`} />
                       </Disclosure.Button>
-                      <Disclosure.Panel className="pl-2">
+                      <Disclosure.Panel id="card-types-filter" className="pl-2">
                         <div className="space-y-2">
                           {[
-                            { key: "all", label: "All Cards" },
-                            { key: "premium", label: "Premium Cards" },
-                            { key: "entry", label: "Entry Level" },
-                            { key: "travel", label: "Travel Cards" }
-                          ].map(filter => (
-                            <div key={filter.key} className="flex items-center">
+                            { value: "all", label: "All Cards" },
+                            { value: "premium", label: "Premium Cards" },
+                            { value: "entry", label: "Entry Level" },
+                            { value: "travel", label: "Travel Cards" }
+                          ].map(option => (
+                            <div key={option.value} className="flex items-center">
                               <input
                                 type="radio"
-                                id={`filter-${filter.key}`}
-                                name="category-filter"
-                                checked={filterCategory === filter.key}
-                                onChange={() => setFilterCategory(filter.key)}
+                                id={`type-${option.value}`}
+                                name="card-type"
+                                checked={filterCategory === option.value}
+                                onChange={() => setFilterCategory(option.value)}
                                 className="h-4 w-4 text-teal-600 focus:ring-2 focus:ring-teal-400 border-gray-300 rounded-sm"
                               />
-                              <label htmlFor={`filter-${filter.key}`} className="ml-2 text-sm text-black">
-                                {filter.label}
+                              <label htmlFor={`type-${option.value}`} className="ml-2 text-sm text-gray-800">
+                                {option.label}
                               </label>
                             </div>
                           ))}
@@ -339,17 +517,21 @@ export default function CreditCardComparison() {
                 </Disclosure>
               </div>
 
-              {/* Bank/Issuer */}
-              <div className="flex flex-col">
+              {/* Bank/Issuer Filter */}
+              <div className="flex flex-col min-w-[200px]">
                 <Disclosure>
                   {({ open }) => (
                     <>
-                      <Disclosure.Button className="flex items-center justify-between w-full text-left text-sm font-semibold text-gray-700 py-1.5 px-2 bg-gray-100 hover:bg-gray-200 rounded-lg">
+                      <Disclosure.Button 
+                        className="flex items-center justify-between w-full text-left text-sm font-semibold text-gray-700 py-1.5 px-2 bg-gray-100 hover:bg-gray-200 rounded-lg"
+                        aria-expanded={open}
+                        aria-controls="issuer-filter"
+                      >
                         <span>BANK/ISSUER</span>
                         <ChevronDownIcon className={`${open ? 'transform rotate-180' : ''} h-5 w-5 text-gray-400`} />
                       </Disclosure.Button>
-                      <Disclosure.Panel className="pt-2">
-                        <div className="space-y-2">
+                      <Disclosure.Panel id="issuer-filter" className="pt-2">
+                        <div className="space-y-2 max-h-60 overflow-y-auto">
                           {issuers.map(issuer => (
                             <div key={issuer} className="flex items-center">
                               <input
@@ -359,7 +541,7 @@ export default function CreditCardComparison() {
                                 onChange={() => handleFilterChange("issuer", filters.issuer === issuer ? "" : issuer)}
                                 className="h-4 w-4 text-teal-600 focus:ring-2 focus:ring-teal-400 border-gray-300 rounded-sm"
                               />
-                              <label htmlFor={`issuer-${issuer}`} className="ml-2 text-sm text-gray-800">
+                              <label htmlFor={`issuer-${issuer}`} className="ml-2 text-sm text-gray-800 truncate">
                                 {issuer}
                               </label>
                             </div>
@@ -370,24 +552,29 @@ export default function CreditCardComparison() {
                   )}
                 </Disclosure>
               </div>
-              {/* Card Network */}
-              <div className="flex flex-col">
+
+              {/* Card Network Filter */}
+              <div className="flex flex-col min-w-[200px]">
                 <Disclosure>
                   {({ open }) => (
                     <>
-                      <Disclosure.Button className="flex items-center justify-between w-full text-left text-sm font-semibold text-gray-700 py-1.5 px-2 bg-gray-100 hover:bg-gray-200 rounded-lg">
+                      <Disclosure.Button 
+                        className="flex items-center justify-between w-full text-left text-sm font-semibold text-gray-700 py-1.5 px-2 bg-gray-100 hover:bg-gray-200 rounded-lg"
+                        aria-expanded={open}
+                        aria-controls="network-filter"
+                      >
                         <span>CARD NETWORK</span>
                         <ChevronDownIcon className={`${open ? 'transform rotate-180' : ''} h-5 w-5 text-gray-400`} />
                       </Disclosure.Button>
-                      <Disclosure.Panel className="pt-2">
+                      <Disclosure.Panel id="network-filter" className="pt-2">
                         <div className="space-y-2">
-                          {cardNetworks.map(network => (
+                          {cardNetworks.filter(Boolean).map(network => (
                             <div key={network} className="flex items-center">
                               <input
                                 type="checkbox"
                                 id={`network-${network}`}
                                 checked={filters.cardNetwork === network}
-                                onChange={(e) => handleFilterChange("cardNetwork", e.target.checked ? network : null)}
+                                onChange={() => handleFilterChange("cardNetwork", filters.cardNetwork === network ? "" : network)}
                                 className="h-4 w-4 text-teal-600 focus:ring-2 focus:ring-teal-400 border-gray-300 rounded-sm"
                               />
                               <label htmlFor={`network-${network}`} className="ml-2 text-sm text-gray-800">
@@ -402,16 +589,20 @@ export default function CreditCardComparison() {
                 </Disclosure>
               </div>
 
-              {/* Annual Fee */}
-              <div className="flex flex-col">
+              {/* Annual Fee Filter */}
+              <div className="flex flex-col min-w-[200px]">
                 <Disclosure>
                   {({ open }) => (
                     <>
-                      <Disclosure.Button className="flex items-center justify-between w-full text-left text-sm font-semibold text-gray-700 py-1.5 px-2 bg-gray-100 hover:bg-gray-200 rounded-lg">
+                      <Disclosure.Button 
+                        className="flex items-center justify-between w-full text-left text-sm font-semibold text-gray-700 py-1.5 px-2 bg-gray-100 hover:bg-gray-200 rounded-lg"
+                        aria-expanded={open}
+                        aria-controls="fee-filter"
+                      >
                         <span>ANNUAL FEE</span>
                         <ChevronDownIcon className={`${open ? 'transform rotate-180' : ''} h-5 w-5 text-gray-400`} />
                       </Disclosure.Button>
-                      <Disclosure.Panel className="pt-2">
+                      <Disclosure.Panel id="fee-filter" className="pt-2">
                         <div className="space-y-2">
                           {[
                             { value: "", label: "Any Fee" },
@@ -425,7 +616,7 @@ export default function CreditCardComparison() {
                                 id={`fee-${option.value}`}
                                 name="annual-fee"
                                 checked={filters.annualFee === option.value}
-                                onChange={() => handleFilterChange("annualFee", option.value)}
+                                onChange={() => handleRadioFilterChange("annualFee", option.value)}
                                 className="h-4 w-4 text-teal-600 focus:ring-2 focus:ring-teal-400 border-gray-300 rounded-sm"
                               />
                               <label htmlFor={`fee-${option.value}`} className="ml-2 text-sm text-gray-800">
@@ -440,16 +631,20 @@ export default function CreditCardComparison() {
                 </Disclosure>
               </div>
 
-              {/* Cashback */}
-              <div className="flex flex-col">
+              {/* Cashback Filter */}
+              <div className="flex flex-col min-w-[200px]">
                 <Disclosure>
                   {({ open }) => (
                     <>
-                      <Disclosure.Button className="flex items-center justify-between w-full text-left text-sm font-semibold text-gray-700 py-1.5 px-2 bg-gray-100 hover:bg-gray-200 rounded-lg">
+                      <Disclosure.Button 
+                        className="flex items-center justify-between w-full text-left text-sm font-semibold text-gray-700 py-1.5 px-2 bg-gray-100 hover:bg-gray-200 rounded-lg"
+                        aria-expanded={open}
+                        aria-controls="cashback-filter"
+                      >
                         <span>CASHBACK</span>
                         <ChevronDownIcon className={`${open ? 'transform rotate-180' : ''} h-5 w-5 text-gray-400`} />
                       </Disclosure.Button>
-                      <Disclosure.Panel className="pt-2">
+                      <Disclosure.Panel id="cashback-filter" className="pt-2">
                         <div className="space-y-2">
                           {[
                             { value: "", label: "Any Cashback" },
@@ -464,7 +659,7 @@ export default function CreditCardComparison() {
                                 id={`cashback-${option.value}`}
                                 name="cashback"
                                 checked={filters.cashback === option.value}
-                                onChange={() => handleFilterChange("cashback", option.value)}
+                                onChange={() => handleRadioFilterChange("cashback", option.value)}
                                 className="h-4 w-4 text-teal-600 focus:ring-2 focus:ring-teal-400 border-gray-300 rounded-sm"
                               />
                               <label htmlFor={`cashback-${option.value}`} className="ml-2 text-sm text-gray-800">
@@ -480,30 +675,33 @@ export default function CreditCardComparison() {
               </div>
 
               {/* Age Filter */}
-              <div className="flex flex-col">
+              <div className="flex flex-col min-w-[200px]">
                 <Disclosure>
                   {({ open }) => (
                     <>
-                      <Disclosure.Button className="flex items-center justify-between w-full text-left text-sm font-semibold text-gray-700 py-1.5 px-2 bg-gray-100 hover:bg-gray-200 rounded-lg">
+                      <Disclosure.Button 
+                        className="flex items-center justify-between w-full text-left text-sm font-semibold text-gray-700 py-1.5 px-2 bg-gray-100 hover:bg-gray-200 rounded-lg"
+                        aria-expanded={open}
+                        aria-controls="age-filter"
+                      >
                         <span>AGE</span>
                         <ChevronDownIcon className={`${open ? 'transform rotate-180' : ''} h-5 w-5 text-gray-400`} />
                       </Disclosure.Button>
-                      <Disclosure.Panel className="pt-2">
+                      <Disclosure.Panel id="age-filter" className="pt-2">
                         <div className="space-y-2">
                           {[
                             { value: "", label: "Any Age" },
-                            { value: "18-25", label: "18-25" },
-                            { value: "26-35", label: "26-35" },
-                            { value: "36-45", label: "36-45" },
-                            { value: "46+", label: "46 and above" }
+                            { value: "18", label: "18 and above" },
+                            { value: "21", label: "21 and above" },
+                            { value: "25", label: "25 and above" }
                           ].map(option => (
                             <div key={option.value} className="flex items-center">
                               <input
                                 type="radio"
                                 id={`age-${option.value}`}
                                 name="age"
-                                checked={filters.age === option.value}
-                                onChange={() => handleFilterChange("age", option.value)}
+                                checked={filters.minAge === option.value}
+                                onChange={() => handleRadioFilterChange("minAge", option.value)}
                                 className="h-4 w-4 text-teal-600 focus:ring-2 focus:ring-teal-400 border-gray-300 rounded-sm"
                               />
                               <label htmlFor={`age-${option.value}`} className="ml-2 text-sm text-gray-800">
@@ -519,15 +717,19 @@ export default function CreditCardComparison() {
               </div>
 
               {/* Eligibility Filter */}
-              <div className="flex flex-col">
+              <div className="flex flex-col min-w-[200px]">
                 <Disclosure>
                   {({ open }) => (
                     <>
-                      <Disclosure.Button className="flex items-center justify-between w-full text-left text-sm font-semibold text-gray-700 py-1.5 px-2 bg-gray-100 hover:bg-gray-200 rounded-lg">
+                      <Disclosure.Button 
+                        className="flex items-center justify-between w-full text-left text-sm font-semibold text-gray-700 py-1.5 px-2 bg-gray-100 hover:bg-gray-200 rounded-lg"
+                        aria-expanded={open}
+                        aria-controls="eligibility-filter"
+                      >
                         <span>ELIGIBILITY</span>
                         <ChevronDownIcon className={`${open ? 'transform rotate-180' : ''} h-5 w-5 text-gray-400`} />
                       </Disclosure.Button>
-                      <Disclosure.Panel className="pt-2">
+                      <Disclosure.Panel id="eligibility-filter" className="pt-2">
                         <div className="space-y-2">
                           {[
                             { value: "", label: "Any Eligibility" },
@@ -541,7 +743,7 @@ export default function CreditCardComparison() {
                                 id={`eligibility-${option.value}`}
                                 name="eligibility"
                                 checked={filters.eligibility === option.value}
-                                onChange={() => handleFilterChange("eligibility", option.value)}
+                                onChange={() => handleRadioFilterChange("eligibility", option.value)}
                                 className="h-4 w-4 text-teal-600 focus:ring-2 focus:ring-teal-400 border-gray-300 rounded-sm"
                               />
                               <label htmlFor={`eligibility-${option.value}`} className="ml-2 text-sm text-gray-800">
@@ -557,14 +759,14 @@ export default function CreditCardComparison() {
               </div>
             </div>
           </div>
-
         </div>
+
         {/* Cards Grid */}
         {isLoading ? (
           <LoadingSpinner label="Loading credit cards..." />
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
-            {filteredCards.map((card) => (
+            {paginatedCards.map((card) => (
               <article
                 key={card.id}
                 className={`bg-white rounded-2xl border border-gray-200 shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden text-sm ${selectedIds.includes(card.id)
@@ -606,7 +808,7 @@ export default function CreditCardComparison() {
                 <div className="px-4 py-3 space-y-2">
                   <div className="flex justify-between text-sm">
                     <span className="text-gray-500">Annual Fee:</span>
-                    <span className="font-semibold text-gray-800">{card.annualFee}</span>
+                    <span className="font-semibold text-gray-800">{card.annual_fee}</span>
                   </div>
                   <div className="flex justify-between text-sm">
                     <span className="text-gray-500">Credit Limit:</span>
@@ -643,7 +845,7 @@ export default function CreditCardComparison() {
                       <div>
                         <strong>Key Benefits:</strong>
                         <ul className="mt-1 list-disc list-inside space-y-1">
-                          {card.benefits.map((benefit, idx) => (
+                          {(card.benefits || []).map((benefit, idx) => (
                             <li key={idx}>{benefit}</li>
                           ))}
                         </ul>
@@ -668,12 +870,24 @@ export default function CreditCardComparison() {
                   </button>
                 </div>
               </article>
-
             ))}
-          </div>)}
+          </div>
+        )}
+
+        {/* Load More Button */}
+        {canLoadMore && (
+          <div className="flex justify-center mt-6">
+            <button
+              onClick={() => setCurrentPage(currentPage + 1)}
+              className="px-6 py-2 bg-teal-600 text-white rounded-lg font-semibold hover:bg-teal-700 transition"
+            >
+              Load More
+            </button>
+          </div>
+        )}
 
         {/* Empty State when no cards match filters */}
-        {filteredCards.length === 0 && (
+        {filteredCards.length === 0 && !isLoading && (
           <div className="text-center py-12 bg-white rounded-xl shadow-sm">
             <div className="max-w-md mx-auto">
               <div className="text-6xl mb-4">🔍</div>
@@ -696,18 +910,18 @@ export default function CreditCardComparison() {
         {/* Comparison Table */}
         {selectedCards.length > 0 && (
           <section aria-labelledby="comparison-results" className="mb-10" ref={comparisonRef}>
-      {/* Floating See Comparison Button */}
-      {selectedCards.length >= 2 && (
-        <button
-          onClick={handleSeeComparison}
-          className="fixed bottom-8 right-8 z-50 bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-6 py-3 rounded-full shadow-lg font-bold text-lg hover:from-blue-700 hover:to-indigo-700 transition-all duration-200 flex items-center gap-2 animate-bounce"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-6 h-6">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-          </svg>
-          See Comparison
-        </button>
-      )}
+            {/* Floating See Comparison Button */}
+            {selectedCards.length >= 2 && (
+              <button
+                onClick={handleSeeComparison}
+                className="fixed bottom-8 right-8 z-50 bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-6 py-3 rounded-full shadow-lg font-bold text-lg hover:from-blue-700 hover:to-indigo-700 transition-all duration-200 flex items-center gap-2 animate-bounce"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-6 h-6">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+                See Comparison
+              </button>
+            )}
             <div className="bg-white rounded-xl shadow-lg overflow-hidden">
               <div className="bg-gradient-to-r from-teal-700 via-blue-700 to-teal-600 text-white p-3">
                 <h2 id="comparison-results" className="text-2xl font-bold">
@@ -753,20 +967,20 @@ export default function CreditCardComparison() {
                           <td key={`${card.id}-${feature.key}`} className="p-4 text-center border-r border-gray-200 last:border-r-0">
                             {feature.key === 'benefits' ? (
                               <div className="space-y-1">
-                                {card.benefits.map((benefit, idx) => (
+                                {(card.benefits || []).map((benefit, idx) => (
                                   <div key={idx} className="flex items-center justify-center gap-2">
                                     <span className="text-green-500 text-sm">✓</span>
                                     <span className="text-gray-800 text-sm">{benefit}</span>
                                   </div>
                                 ))}
                               </div>
-                            ) : feature.key === 'annualFee' ? (
+                            ) : feature.key === 'annual_fee' ? (
                               <span className="font-bold text-gray-800 text-lg">
                                 {card[feature.key as keyof Card] as string}
                               </span>
                             ) : (
                               <span className="text-gray-800">
-                                {card[feature.key as keyof Card] as string}
+                                {card[feature.key as keyof Card] as string || "N/A"}
                               </span>
                             )}
                           </td>
@@ -779,8 +993,9 @@ export default function CreditCardComparison() {
             </div>
           </section>
         )}
+        
         {/* Empty State for comparison */}
-        {selectedCards.length === 0 && filteredCards.length > 0 && (
+        {selectedCards.length === 0 && filteredCards.length > 0 && !isLoading && (
           <div className="text-center py-12 bg-white rounded-xl shadow-sm">
             <div className="max-w-md mx-auto">
               <div className="text-6xl mb-4">💳</div>

@@ -548,7 +548,7 @@ const InterestRatesTable = () => {
                         <thead className="bg-gray-50">
                             <tr>
                                 <th className="px-3 py-3 text-left font-semibold text-gray-600">Bank / NBFC</th>
-                                <th className="px-3 py-3 text-left font-semibold text-gray-600">Type</th>
+                                {/* <th className="px-3 py-3 text-left font-semibold text-gray-600">Type</th> */}
                                 {TENURE_COLUMNS.map(col => (
                                     <th key={col.label} className="px-2 py-3 text-center font-semibold text-gray-600">{col.label}</th>
                                 ))}
@@ -571,9 +571,9 @@ const InterestRatesTable = () => {
                                                 <span>{bank.bank_name}</span>
                                             </div>
                                         </td>
-                                        <td className="px-3 py-4 text-left text-gray-700 text-xs">
+                                        {/* <td className="px-3 py-4 text-left text-gray-700 text-xs">
                                             {getBankTypeLabel(bank.bank_type)}
-                                        </td>
+                                        </td> */}
                                         {TENURE_COLUMNS.map(col => {
                                             const rate = getRateForTenure(bank.tenures, col.minMonths, col.maxMonths);
                                             return (

@@ -45,6 +45,29 @@ interface CardRecommendation {
   score: number;
   estimated_monthly_reward_inr: number;
   reasons: string[];
+
+  // Additional properties needed for comparison
+  joining_bonus?: number;
+  annual_fee_waiver?: string;
+  min_income?: number;
+  min_age?: number;
+  credit_score_req?: number;
+  rewards?: {
+    grocery?: string;
+    fuel?: string;
+    dining?: string;
+    online_shopping?: string;
+    utility_bills?: string;
+    ott_subscriptions?: string;
+    international?: string;
+  };
+  special_benefits?: {
+    airport_lounge?: string | boolean;
+    travel_insurance?: string | boolean;
+    fuel_waiver?: string | boolean;
+    movie_discounts?: string | boolean;
+    concierge?: string | boolean;
+  };
 }
 
 
@@ -209,9 +232,9 @@ const CreditCardRecommender = () => {
   };
   const toggleCardForComparison = (card) => {
     setSelectedCardsForComparison(prev => {
-      const isSelected = prev.some(c => c.name === card.name);
+      const isSelected = prev.some(c => c.card_name === card.card_name);
       if (isSelected) {
-        return prev.filter(c => c.name !== card.name);
+        return prev.filter(c => c.card_name !== card.card_name);
       } else if (prev.length < 3) {
         return [...prev, card];
       }
@@ -580,9 +603,9 @@ const CreditCardRecommender = () => {
                     
                     <button
                       onClick={() => toggleCardForComparison(card)}
-                      className={`w-full py-2 rounded-lg font-medium flex items-center justify-center ${selectedCardsForComparison.some(c => c.name === card.name) ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-800 hover:bg-gray-200'}`}
+                      className={`w-full py-2 rounded-lg font-medium flex items-center justify-center ${selectedCardsForComparison.some(c => c.card_name === card.card_name) ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-800 hover:bg-gray-200'}`}
                     >
-                      {selectedCardsForComparison.some(c => c.name === card.card_name) ? (
+                      {selectedCardsForComparison.some(c => c.card_name === card.card_name) ? (
                         <>
                           <Check className="w-4 h-4 mr-2" />
                           Selected

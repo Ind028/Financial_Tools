@@ -9,136 +9,249 @@ import {
 } from 'lucide-react';
 import moment from 'moment-timezone';
 
+// --- TypeScript Interfaces ---
+// (Can be in a separate file like types/fd.ts and imported)
+
+interface HistoricalRate {
+    min_tenure_months: number;
+    max_tenure_months: number;
+    general_citizen_rate: number;
+    senior_citizen_rate: number;
+    effective_from: string; // ISO 8601 date-time string
+    id: number;
+    fd_rate_id: number;
+}
+
+interface Tenor {
+    min_tenure_months: number;
+    max_tenure_months: number;
+    general_citizen_rate: number;
+    senior_citizen_rate: number;
+    special_days: string | null;
+    special_days_link: string | null;
+    effective_start_date: string; // YYYY-MM-DD date string
+    is_special_rate: boolean;
+    id: number;
+    historical_rates: HistoricalRate[];
+}
+
+interface RawBankData { // This represents the structure directly from your FastAPI
+    bank_name: string;
+    bank_type: "private" | "public" | "small_finance" | "post_office" | "generic";
+    logo_url: string;
+    last_modified: string; // ISO 8601 date-time string
+    is_checked: boolean;
+    is_active: boolean;
+    is_online_opening_available: boolean;
+    min_deposit_amount: number;
+    is_tax_saver: boolean;
+    interest_payout_frequency: string;
+    premature_withdrawal_allowed: boolean;
+    loan_against_fd_available: boolean;
+    online_application_available: boolean;
+    id: number;
+    tenors: Tenor[];
+}
+
+// This represents the structure used by your React components for display
+interface BankDisplayData {
+    id: number | string;
+    name: string;
+    // New specific tenor columns as per your desired layout
+    '7_45_days_general': string;
+    '7_45_days_senior': string;
+    '46_179_days_general': string;
+    '46_179_days_senior': string;
+    '180_210_days_general': string;
+    '180_210_days_senior': string;
+    '1_year_general': string;
+    '1_year_senior': string;
+    '2_years_general': string;
+    '2_years_senior': string;
+    '5_year_general': string;
+    '5_year_senior': string;
+    
+    specialDays: string | null;
+    specialDaysLink: string | null;
+
+    highest_general: string; // Still useful for general overview
+    highest_senior: string; // Still useful for general overview
+    lastModified: string | null;
+    checkedIn: boolean;
+    bankType: string;
+    isPostOffice: boolean; // Derived property for convenience
+    allTenors: Tenor[]; // Raw tenors
+    min_deposit_amount: number; // Added for comparison modal
+    is_tax_saver: boolean; // Added for comparison modal
+    interest_payout_frequency: string; // Added for comparison modal
+    premature_withdrawal_allowed: boolean; // Added for comparison modal
+    loan_against_fd_available: boolean; // Added for comparison modal
+    online_application_available: boolean; // Added for comparison modal
+    logo_url: string; // Added for comparison modal
+}
+
+interface CategorizedFdData {
+    top20: BankDisplayData[];
+    public: BankDisplayData[];
+    private: BankDisplayData[];
+    smallfinance: BankDisplayData[];
+    postoffice: BankDisplayData[];
+}
+
 // --- Helper Functions ---
 
 /**
  * Transforms raw FD data from the backend into a more usable format for display.
  * It calculates the highest general citizen rate and the highest senior citizen rate.
  * It extracts rates for common tenor periods by intelligently parsing tenor strings and categorizes banks by 'bank_type'.
- * @param {Array} rawData - The raw FD data array received from the API.
- * @returns {Object} - An object with transformed FD data categorized by bank type.
+ * @param {RawBankData[]} rawData - The raw FD data array received from the API.
+ * @returns {CategorizedFdData} - An object with transformed FD data categorized by bank type.
 */
-const transformBankData = (rawData) => {
-    const categorizedData = {
-        top20: [], // All fetched banks
+const transformBankData = (rawData: RawBankData[]): CategorizedFdData => {
+    const categorizedData: CategorizedFdData = {
+        top20: [],
         public: [],
         private: [],
-        smallfinance: [], // For Small Finance Banks
-        postoffice: [], // Will remain empty if not provided by API
+        smallfinance: [],
+        postoffice: [],
     };
 
     rawData.forEach((item) => {
-        const bankData = {
-            id: item.id, // Ensure there's an ID for unique keying
-            name: item.bank,
-            '6months_general': '', // Store general citizen rate for 6 months
-            '6months_senior': '',  // Store senior citizen rate for 6 months
-            '1year_general': '',
-            '1year_senior': '',
-            '2years_general': '',
-            '2years_senior': '',
-            '3years_general': '',
-            '3years_senior': '',
-            '5years_general': '',
-            '5years_senior': '',
-            '10years_general': '',
-            '10years_senior': '',
-            highest_general: '',     // Highest general citizen rate
-            highest_senior: '',      // Highest senior citizen rate
+        const bankData: BankDisplayData = {
+            id: item.id,
+            name: item.bank_name,
+            // Initialize new specific tenor columns
+            '7_45_days_general': '',
+            '7_45_days_senior': '',
+            '46_179_days_general': '',
+            '46_179_days_senior': '',
+            '180_210_days_general': '',
+            '180_210_days_senior': '',
+            '1_year_general': '',
+            '1_year_senior': '',
+            '2_years_general': '',
+            '2_years_senior': '',
+            '5_year_general': '',
+            '5_year_senior': '',
+            specialDays: null,
+            specialDaysLink: null,
+            highest_general: '',
+            highest_senior: '',
             lastModified: null,
-            checkedIn: item.is_checked === true || item.is_checked === 'True' || item.is_checked === 1,
-            bankType: item.bank_type ? item.bank_type.toLowerCase() : 'other', // Default to 'other' if type is missing
-            allTenors: item.tenors, // Store all raw tenors for detailed comparison
-            // Add other fields needed for comparison modal later, if any
+            checkedIn: item.is_checked,
+            bankType: item.bank_type ? item.bank_type.toLowerCase() : 'other',
+            isPostOffice: item.bank_type === 'post_office',
+            allTenors: item.tenors,
+            min_deposit_amount: item.min_deposit_amount,
+            is_tax_saver: item.is_tax_saver,
+            interest_payout_frequency: item.interest_payout_frequency,
+            premature_withdrawal_allowed: item.premature_withdrawal_allowed,
+            loan_against_fd_available: item.loan_against_fd_available,
+            online_application_available: item.online_application_available,
+            logo_url: item.logo_url,
         };
 
         let maxGeneralRate = 0;
-        let maxSeniorRate = 0; // Track highest senior rate
-        const specificTenorRates = {}; // Store general citizen rates for specific tenors
-        const specificSeniorTenorRates = {}; // Store senior citizen rates for specific tenors
+        let maxSeniorRate = 0;
+        
+        // Use maps to store the best rate for each specific bucket
+        const tenorBucketRates: { [key: string]: { general: number; senior: number; specialDays: string | null; specialDaysLink: string | null } } = {};
 
         item.tenors.forEach((tenor) => {
-            const general = parseFloat(tenor.general_citizen_rate);
-            const senior = parseFloat(tenor.senior_citizen_rate);
+            const general = parseFloat(tenor.general_citizen_rate.toString());
+            const senior = parseFloat(tenor.senior_citizen_rate.toString());
 
             if (!isNaN(general) && general > maxGeneralRate) {
                 maxGeneralRate = general;
             }
-            if (!isNaN(senior) && senior > maxSeniorRate) { // Track highest senior rate
+            if (!isNaN(senior) && senior > maxSeniorRate) {
                 maxSeniorRate = senior;
             }
 
-            const t = String(tenor.tenor).toLowerCase();
+            const minMonths = tenor.min_tenure_months;
+            const maxMonths = tenor.max_tenure_months;
 
-            // Intelligent mapping for common tenor periods based on keywords
-            // Ensure both general and senior rates are stored
-            if (t.includes('6 months') || t.includes('180 days') || t.includes('210 days')) {
-                if (!specificTenorRates['6months']) {
-                    specificTenorRates['6months'] = general;
-                    specificSeniorTenorRates['6months'] = senior;
+            // Helper to assign rate to a specific bucket if it's the best so far for that bucket
+            const assignToBucket = (bucketKey: string, gRate: number, sRate: number, specialDays: string | null = null, specialDaysLink: string | null = null) => {
+                // If a rate for this bucket already exists, only update if the new general rate is higher
+                if (!tenorBucketRates[bucketKey] || gRate > tenorBucketRates[bucketKey].general) {
+                    tenorBucketRates[bucketKey] = { general: gRate, senior: sRate, specialDays, specialDaysLink };
                 }
+            };
+
+            // Map to specific buckets
+            if (minMonths >= 7 && maxMonths <= 45) {
+                assignToBucket('7_45_days', general, senior);
             }
-            if (t.includes('1 year')) {
-                specificTenorRates['1year'] = general;
-                specificSeniorTenorRates['1year'] = senior;
+            if (minMonths >= 46 && maxMonths <= 179) {
+                assignToBucket('46_179_days', general, senior);
             }
-            if (t.includes('2 years')) {
-                specificTenorRates['2years'] = general;
-                specificSeniorTenorRates['2years'] = senior;
+            if (minMonths >= 180 && maxMonths <= 210) {
+                assignToBucket('180_210_days', general, senior);
             }
-            if (t.includes('3 years')) {
-                specificTenorRates['3years'] = general;
-                specificSeniorTenorRates['3years'] = senior;
+            if (minMonths === 12 && maxMonths === 12) { // Exactly 1 Year
+                assignToBucket('1_year', general, senior);
             }
-            if (t.includes('5 years')) {
-                specificTenorRates['5years'] = general;
-                specificSeniorTenorRates['5years'] = senior;
+            if (minMonths === 24 && maxMonths === 24) { // Exactly 2 Years
+                assignToBucket('2_years', general, senior);
             }
-            if (t.includes('10 years')) {
-                specificTenorRates['10years'] = general;
-                specificSeniorTenorRates['10years'] = senior;
+            if (minMonths === 60 && maxMonths === 60) { // Exactly 5 Years
+                assignToBucket('5_year', general, senior);
+            }
+            // For "Special Days", we'll pick the first one encountered if applicable
+            if (tenor.is_special_rate && tenor.special_days) {
+                bankData.specialDays = tenor.special_days;
+                bankData.specialDaysLink = tenor.special_days_link;
             }
         });
 
-        // Format and assign collected rates
-        const formatRate = (rate) => (typeof rate === 'number' && !isNaN(rate)) ? `${rate.toFixed(2)}%` : '';
+        const formatRate = (rate: number) => (typeof rate === 'number' && !isNaN(rate) && rate > 0) ? `${rate.toFixed(2)}` : '-'; // Removed '%' here, added in JSX
 
-        // Assign formatted specific tenor rates
-        bankData['6months_general'] = formatRate(specificTenorRates['6months']);
-        bankData['6months_senior'] = formatRate(specificSeniorTenorRates['6months']);
-        bankData['1year_general'] = formatRate(specificTenorRates['1year']);
-        bankData['1year_senior'] = formatRate(specificSeniorTenorRates['1year']);
-        bankData['2years_general'] = formatRate(specificTenorRates['2years']);
-        bankData['2years_senior'] = formatRate(specificSeniorTenorRates['2years']);
-        bankData['3years_general'] = formatRate(specificTenorRates['3years']);
-        bankData['3years_senior'] = formatRate(specificSeniorTenorRates['3years']);
-        bankData['5years_general'] = formatRate(specificTenorRates['5years']);
-        bankData['5years_senior'] = formatRate(specificSeniorTenorRates['5years']);
-        bankData['10years_general'] = formatRate(specificTenorRates['10years']);
-        bankData['10years_senior'] = formatRate(specificSeniorTenorRates['10years']);
+        // Assign formatted rates to bankData
+        if (tenorBucketRates['7_45_days']) {
+            bankData['7_45_days_general'] = formatRate(tenorBucketRates['7_45_days'].general);
+            bankData['7_45_days_senior'] = formatRate(tenorBucketRates['7_45_days'].senior);
+        }
+        if (tenorBucketRates['46_179_days']) {
+            bankData['46_179_days_general'] = formatRate(tenorBucketRates['46_179_days'].general);
+            bankData['46_179_days_senior'] = formatRate(tenorBucketRates['46_179_days'].senior);
+        }
+        if (tenorBucketRates['180_210_days']) {
+            bankData['180_210_days_general'] = formatRate(tenorBucketRates['180_210_days'].general);
+            bankData['180_210_days_senior'] = formatRate(tenorBucketRates['180_210_days'].senior);
+        }
+        if (tenorBucketRates['1_year']) {
+            bankData['1_year_general'] = formatRate(tenorBucketRates['1_year'].general);
+            bankData['1_year_senior'] = formatRate(tenorBucketRates['1_year'].senior);
+        }
+        if (tenorBucketRates['2_years']) {
+            bankData['2_years_general'] = formatRate(tenorBucketRates['2_years'].general);
+            bankData['2_years_senior'] = formatRate(tenorBucketRates['2_years'].senior);
+        }
+        if (tenorBucketRates['5_year']) {
+            bankData['5_year_general'] = formatRate(tenorBucketRates['5_year'].general);
+            bankData['5_year_senior'] = formatRate(tenorBucketRates['5_year'].senior);
+        }
 
         bankData.highest_general = formatRate(maxGeneralRate);
-        bankData.highest_senior = formatRate(maxSeniorRate); // Store highest senior rate
+        bankData.highest_senior = formatRate(maxSeniorRate);
 
-        // Handle last_modified for display
         if (item.last_modified) {
-            const lastModifiedMoment = moment.utc(item.last_modified);
-            bankData.lastModified = lastModifiedMoment.format('DD MMM YYYY');
+            const lastModifiedMoment = moment.utc(item.last_modified).tz('Asia/Kolkata');
+            bankData.lastModified = lastModifiedMoment.format('DD MMM YYYY'); // Format as DD Mon YYYY
         } else {
             bankData.lastModified = 'N/A';
         }
 
-        // Add to main 'top20' list
         categorizedData.top20.push(bankData);
 
-        // Categorize into specific bank types based on the 'bank_type' field from your API
         if (bankData.bankType === 'public') {
             categorizedData.public.push(bankData);
         } else if (bankData.bankType === 'private') {
             categorizedData.private.push(bankData);
-        } else if (bankData.bankType === 'small finance') {
+        } else if (bankData.bankType === 'small_finance') {
             categorizedData.smallfinance.push(bankData);
-        } else if (bankData.bankType === 'post office') {
+        } else if (bankData.bankType === 'post_office') {
             categorizedData.postoffice.push(bankData);
         }
     });
@@ -146,15 +259,29 @@ const transformBankData = (rawData) => {
     return categorizedData;
 };
 
-// --- Constants (Static data for Post Office, if not from API) ---
-
-const BANK_DATA_STATIC = {
+// --- Constants (Static data for Post Office - updated to match BankDisplayData structure if used as fallback) ---
+const BANK_DATA_STATIC: CategorizedFdData = {
+    top20: [], public: [], private: [], smallfinance: [],
     postoffice: [
-        // Added 'id' for consistent keying and comparison logic
-        { id: 'po1', name: '1 Year FD (Post Office)', rate: '6.90%', lastModified: '13 Jul 2025', checkedIn: true, isPostOffice: true, allTenors: [{tenor: "1 Year", general_citizen_rate: 6.90, senior_citizen_rate: 6.90}] },
-        { id: 'po2', name: '2 Years FD (Post Office)', rate: '7.00%', lastModified: '13 Jul 2025', checkedIn: true, isPostOffice: true, allTenors: [{tenor: "2 Years", general_citizen_rate: 7.00, senior_citizen_rate: 7.00}] },
-        { id: 'po3', name: '3 Years FD (Post Office)', rate: '7.10%', lastModified: '01 Jun 2025', checkedIn: false, isPostOffice: true, allTenors: [{tenor: "3 Years", general_citizen_rate: 7.10, senior_citizen_rate: 7.10}] },
-        { id: 'po4', name: '5 Years FD (Post Office)', rate: '7.50%', lastModified: '15 May 2025', checkedIn: false, isPostOffice: true, allTenors: [{tenor: "5 Years", general_citizen_rate: 7.50, senior_citizen_rate: 7.50}] }
+        {
+            id: 'po1', name: 'India Post Office', bankType: 'post_office', isPostOffice: true, logo_url: "https://example.com/india_post_logo.png",
+            '7_45_days_general': '-', '7_45_days_senior': '-',
+            '46_179_days_general': '-', '46_179_days_senior': '-',
+            '180_210_days_general': '-', '180_210_days_senior': '-',
+            '1_year_general': '6.90', '1_year_senior': '6.90',
+            '2_years_general': '7.00', '2_years_senior': '7.00',
+            '5_year_general': '7.50', '5_year_senior': '7.50',
+            specialDays: null, specialDaysLink: null,
+            highest_general: '7.50', highest_senior: '7.50',
+            lastModified: '13 Jul 2025', checkedIn: true, min_deposit_amount: 1000, is_tax_saver: false,
+            interest_payout_frequency: "Annually", premature_withdrawal_allowed: false, loan_against_fd_available: false, online_application_available: false,
+            allTenors: [
+                { id: 1, min_tenure_months: 12, max_tenure_months: 12, general_citizen_rate: 6.90, senior_citizen_rate: 6.90, special_days: null, special_days_link: null, effective_start_date: "2025-08-01", is_special_rate: false, historical_rates: [] },
+                { id: 2, min_tenure_months: 24, max_tenure_months: 24, general_citizen_rate: 7.00, senior_citizen_rate: 7.00, special_days: null, special_days_link: null, effective_start_date: "2025-08-01", is_special_rate: false, historical_rates: [] },
+                { id: 3, min_tenure_months: 36, max_tenure_months: 36, general_citizen_rate: 7.10, senior_citizen_rate: 7.10, special_days: null, special_days_link: null, effective_start_date: "2025-08-01", is_special_rate: false, historical_rates: [] },
+                { id: 4, min_tenure_months: 60, max_tenure_months: 60, general_citizen_rate: 7.50, senior_citizen_rate: 7.50, special_days: "5 Year Tax Saver TD", special_days_link: "https://www.indiapost.gov.in/fd-schemes", effective_start_date: "2025-08-01", is_special_rate: true, historical_rates: [] }
+            ]
+        }
     ]
 };
 
@@ -266,17 +393,25 @@ const Header = () => (
 /**
  * Displays a table of current FD interest rates, with categories and search functionality.
  * @param {Object} props - Component props.
- * @param {Object} props.categorizedFdData - Dynamically fetched and categorized FD data.
+ * @param {CategorizedFdData} props.categorizedFdData - Dynamically fetched and categorized FD data.
  * @param {boolean} props.loading - Indicates if data is currently being loaded.
- * @param {Array} props.selectedBanks - Array of banks selected for comparison.
+ * @param {BankDisplayData[]} props.selectedBanks - Array of banks selected for comparison.
  * @param {Function} props.toggleCompareBank - Function to add/remove a bank from comparison.
- */
-const InterestRatesTable = ({ categorizedFdData, loading, selectedBanks, toggleCompareBank }) => {
-    const [selectedCategory, setSelectedCategory] = useState('top20');
+ * @param {Function} props.onViewHistorical - Function to trigger viewing historical data for a bank.
+*/
+const InterestRatesTable = ({ categorizedFdData, loading, selectedBanks, toggleCompareBank, onViewHistorical }: {
+    categorizedFdData: CategorizedFdData;
+    loading: boolean;
+    selectedBanks: BankDisplayData[];
+    toggleCompareBank: (bank: BankDisplayData) => void;
+    onViewHistorical: (bank: BankDisplayData) => void; // Added prop
+}) => {
+    const [selectedCategory, setSelectedCategory] = useState<keyof CategorizedFdData>('top20');
     const [searchTerm, setSearchTerm] = useState('');
 
-    const getSelectedData = () => {
+    const getSelectedData = (): BankDisplayData[] => {
         let data = categorizedFdData[selectedCategory] || [];
+        // Optional: If API data for 'postoffice' is empty, you might want to fall back to static data
         if (selectedCategory === 'postoffice' && data.length === 0) {
             data = BANK_DATA_STATIC.postoffice;
         }
@@ -313,10 +448,10 @@ const InterestRatesTable = ({ categorizedFdData, loading, selectedBanks, toggleC
                 </div>
             ) : (
                 <RatesTable
-                    selectedCategory={selectedCategory}
                     data={filteredData}
                     selectedBanks={selectedBanks}
                     toggleCompareBank={toggleCompareBank}
+                    onViewHistorical={onViewHistorical} // Pass down the new prop
                 />
             )}
         </div>
@@ -326,7 +461,10 @@ const InterestRatesTable = ({ categorizedFdData, loading, selectedBanks, toggleC
 /**
  * Allows selecting different categories of banks for the rates table.
  */
-const CategorySelector = ({ selectedCategory, setSelectedCategory }) => (
+const CategorySelector = ({ selectedCategory, setSelectedCategory }: {
+    selectedCategory: keyof CategorizedFdData;
+    setSelectedCategory: (category: keyof CategorizedFdData) => void;
+}) => (
     <div className="flex flex-wrap gap-2">
         {[
             { id: 'top20', name: 'Top Banks', icon: TrendingUp },
@@ -337,7 +475,7 @@ const CategorySelector = ({ selectedCategory, setSelectedCategory }) => (
         ].map(({ id, name, icon: Icon }) => (
             <button
                 key={id}
-                onClick={() => setSelectedCategory(id)}
+                onClick={() => setSelectedCategory(id as keyof CategorizedFdData)}
                 className={`flex items-center px-4 py-2 rounded-full transition-all duration-200 ${
                     selectedCategory === id
                         ? 'bg-gradient-to-r from-teal-600 to-blue-600 text-white shadow-md'
@@ -354,7 +492,7 @@ const CategorySelector = ({ selectedCategory, setSelectedCategory }) => (
 /**
  * Search input for filtering banks in the rates table.
  */
-const SearchInput = ({ searchTerm, setSearchTerm }) => (
+const SearchInput = ({ searchTerm, setSearchTerm }: { searchTerm: string; setSearchTerm: (term: string) => void }) => (
     <div className="relative flex-1 max-w-md">
         <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
         <input
@@ -368,82 +506,38 @@ const SearchInput = ({ searchTerm, setSearchTerm }) => (
 );
 
 /**
- * Renders the actual table of interest rates.
+ * Renders the actual table of interest rates with fixed tenor columns.
  */
-const RatesTable = ({ selectedCategory, data, selectedBanks, toggleCompareBank }) => {
-    const [activeTenorDisplay, setActiveTenorDisplay] = useState(null);
-
-    const handleTenorClick = (bankName, tenorKey) => {
-        // For Post Office, tenor buttons are not applicable in this view.
-        if (selectedCategory === 'postoffice') return;
-
-        if (activeTenorDisplay && activeTenorDisplay.bankName === bankName && activeTenorDisplay.tenor === tenorKey) {
-            setActiveTenorDisplay(null);
-        } else {
-            setActiveTenorDisplay({ bankName, tenor: tenorKey });
-        }
-    };
-
-    const getDisplayedGeneralRate = (bank) => {
-        // For Post Office, display the 'rate' property as general/senior rates are often the same or simplified
-        if (bank.isPostOffice) {
-            return bank.rate || '-';
-        }
-        if (activeTenorDisplay && activeTenorDisplay.bankName === bank.name) {
-            return bank[`${activeTenorDisplay.tenor}_general`] || '-';
-        }
-        return bank.highest_general || '-';
-    };
-
-    const getDisplayedSeniorRate = (bank) => {
-        // For Post Office, display the 'rate' property
-        if (bank.isPostOffice) {
-            return bank.rate || '-'; // Assuming post office rates are general for both
-        }
-        if (activeTenorDisplay && activeTenorDisplay.bankName === bank.name) {
-            return bank[`${activeTenorDisplay.tenor}_senior`] || '-';
-        }
-        return bank.highest_senior || '-';
-    };
-
-    const getDisplayedRateLabel = (bank) => {
-        // For Post Office, the rate label can be simplified
-        if (bank.isPostOffice) {
-            return 'Interest Rate';
-        }
-        if (activeTenorDisplay && activeTenorDisplay.bankName === bank.name) {
-            const labelMap = {
-                '6months': '6 Mths',
-                '1year': '1 Yr',
-                '2years': '2 Yrs',
-                '3years': '3 Yrs',
-                '5years': '5 Yrs',
-                '10years': '10 Yrs',
-            };
-            return labelMap[activeTenorDisplay.tenor] || activeTenorDisplay.tenor;
-        }
-        return 'Highest Rate';
-    };
-
-    const tenors = ['6months', '1year', '2years', '3years', '5years', '10years'];
+const RatesTable = ({ data, selectedBanks, toggleCompareBank, onViewHistorical }: {
+    data: BankDisplayData[];
+    selectedBanks: BankDisplayData[];
+    toggleCompareBank: (bank: BankDisplayData) => void;
+    onViewHistorical: (bank: BankDisplayData) => void; // Added prop
+}) => {
+    // Define the tenor columns as they appear in your desired layout
+    const tenorColumns = [
+        { key: '7_45_days', label: '7-45 Days' },
+        { key: '46_179_days', label: '46-179 Days' },
+        { key: '180_210_days', label: '180-210 Days' },
+        { key: '1_year', label: '1 Year' },
+        { key: '2_years', label: '2 Years' },
+        { key: '5_year', label: '5 Year' },
+    ];
 
     return (
         <div className="overflow-x-auto border border-gray-200 rounded-lg shadow-sm">
             <table className="min-w-full divide-y divide-gray-200">
                 <thead className="bg-gradient-to-r from-teal-50 to-blue-50">
                     <tr>
-                        <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Bank Name</th>
-                        {/* Always include Tenor and two rate columns */}
-                        <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
-                            {selectedCategory === 'postoffice' ? 'Interest Rate' : `${getDisplayedRateLabel(data[0])} (General) (%)`}
-                        </th>
-                        <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
-                            {selectedCategory === 'postoffice' ? 'Interest Rate (Senior)' : `${getDisplayedRateLabel(data[0])} (Senior) (%)`}
-                        </th>
-                        <th className="px-2 py-3 text-center text-xs font-semibold text-gray-700 uppercase tracking-wider w-40">Tenors</th> {/* Always show Tenors */}
-                        <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Last Modified</th>
-                        <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Checked In</th>
-                        <th className="px-4 py-3 text-center text-xs font-semibold text-gray-700 uppercase tracking-wider">Compare</th>
+                        <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Bank / NBFC</th>
+                        {tenorColumns.map((tenor) => (
+                            <th key={tenor.key} className="px-2 py-3 text-center text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                                {tenor.label}
+                            </th>
+                        ))}
+                        <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Special Days</th>
+                        <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Last Updated</th>
+                        <th className="px-4 py-3 text-center text-xs font-semibold text-gray-700 uppercase tracking-wider">Actions</th> {/* Changed header */}
                     </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-100">
@@ -455,86 +549,68 @@ const RatesTable = ({ selectedCategory, data, selectedBanks, toggleCompareBank }
                             return (
                                 <tr key={bank.id} className="hover:bg-gray-50 transition-colors">
                                     <td className="px-4 py-3 whitespace-nowrap font-medium text-gray-800">{bank.name}</td>
-
-                                    {/* Display General Citizen Rate */}
-                                    <td className="px-4 py-3 whitespace-nowrap text-teal-600 font-semibold">
-                                        {getDisplayedGeneralRate(bank)}
-                                    </td>
-                                    {/* Display Senior Citizen Rate */}
-                                    <td className="px-4 py-3 whitespace-nowrap text-green-600 font-semibold">
-                                        {getDisplayedSeniorRate(bank)}
-                                    </td>
-
-                                    {/* Tenor Buttons Column - Only interactive for non-Post Office */}
-                                    <td className="px-2 py-3">
-                                        {bank.isPostOffice ? (
-                                            <div className="text-gray-500 text-sm">
-                                                {bank.allTenors && bank.allTenors.length > 0 ? bank.allTenors[0].tenor : 'N/A'}
-                                            </div>
-                                        ) : (
-                                            <div className="flex flex-wrap gap-1 justify-center">
-                                                {tenors.map(tenorKey => (
-                                                    <button
-                                                        key={`${bank.name}-${tenorKey}`}
-                                                        onClick={(e) => {
-                                                            e.stopPropagation();
-                                                            handleTenorClick(bank.name, tenorKey);
-                                                        }}
-                                                        className={`px-2 py-1 text-xs rounded transition-colors duration-200
-                                                            ${activeTenorDisplay && activeTenorDisplay.bankName === bank.name && activeTenorDisplay.tenor === tenorKey
-                                                                ? 'bg-blue-600 text-white shadow'
-                                                                : 'bg-gray-100 text-gray-700 hover:bg-blue-100 hover:text-blue-700'
-                                                            }`}
-                                                    >
-                                                        {tenorKey.replace('months', ' M').replace('years', ' Y').replace('year', ' Y')}
-                                                    </button>
-                                                ))}
-                                            </div>
-                                        )}
-                                    </td>
-                                    <td className="px-4 py-3 whitespace-nowrap text-gray-700 flex items-center">
-                                        <Clock className="w-4 h-4 mr-1 text-gray-500" />
-                                        {bank.lastModified || 'N/A'}
-                                    </td>
-                                    <td className="px-4 py-3 whitespace-nowrap text-center">
-                                        {bank.checkedIn ? (
-                                            <CheckSquare className="w-5 h-5 text-green-500 mx-auto" title="Data is checked in" />
-                                        ) : (
-                                            <XSquare className="w-5 h-5 text-red-500 mx-auto" title="Data is NOT checked in" />
-                                        )}
-                                    </td>
-                                    {/* Compare Button Column - Modified */}
-                                    <td className="px-4 py-3 whitespace-nowrap text-center">
-                                        <button
-                                            onClick={() => toggleCompareBank(bank)}
-                                            disabled={compareButtonDisabled}
-                                            className={`inline-flex items-center px-3 py-1.5 rounded text-xs font-medium transition-colors duration-200
-                                                ${isSelectedForComparison
-                                                    ? 'bg-red-100 text-red-700 hover:bg-red-200'
-                                                    : compareButtonDisabled
-                                                        ? 'bg-gray-200 text-gray-500 cursor-not-allowed'
-                                                        : 'bg-blue-100 text-blue-700 hover:bg-blue-200'
-                                                }`}
-                                            title={compareButtonDisabled && !isSelectedForComparison ? "Select up to 2 banks" : isSelectedForComparison ? "Remove from comparison" : "Add to comparison"}
-                                        >
-                                            {isSelectedForComparison ? (
-                                                <>
-                                                    <XCircle className="w-3 h-3 mr-1" /> Remove
-                                                </>
+                                    {tenorColumns.map((tenor) => {
+                                        const generalRate = bank[`${tenor.key}_general` as keyof BankDisplayData];
+                                        const seniorRate = bank[`${tenor.key}_senior` as keyof BankDisplayData];
+                                        return (
+                                            // MODIFICATION START: Removed whitespace-nowrap from here
+                                            <td key={`${bank.id}-${tenor.key}`} className="px-2 py-3 text-center text-teal-600 font-semibold">
+                                                {generalRate && generalRate !== '-' ? `${generalRate}%` : '-'}
+                                                {seniorRate && seniorRate !== '-' && seniorRate !== generalRate ? (
+                                                    <>
+                                                        <br /> {/* Forces a new line */}
+                                                        <span className="text-gray-600 text-xs">({seniorRate}%)</span>
+                                                    </>
+                                                ) : null}
+                                            </td>
+                                            // MODIFICATION END
+                                        );
+                                    })}
+                                    <td className="px-4 py-3 text-sm text-gray-600">
+                                        {bank.specialDays ? (
+                                            bank.specialDaysLink ? (
+                                                <a href={bank.specialDaysLink} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
+                                                    {bank.specialDays}
+                                                </a>
                                             ) : (
-                                                <>
-                                                    <Scale className="w-3 h-3 mr-1" /> Compare
-                                                </>
+                                                bank.specialDays
+                                            )
+                                        ) : '-'}
+                                    </td>
+                                    <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-500">{bank.lastModified}</td>
+                                    <td className="px-4 py-3 text-center">
+                                        <div className="flex flex-col gap-2 items-center">
+                                            <button
+                                                onClick={() => toggleCompareBank(bank)}
+                                                disabled={compareButtonDisabled}
+                                                className={`inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-md shadow-sm 
+                                                            ${isSelectedForComparison
+                                                                ? 'bg-red-100 text-red-700 hover:bg-red-200'
+                                                                : 'bg-teal-100 text-teal-700 hover:bg-teal-200'}
+                                                            ${compareButtonDisabled ? 'opacity-50 cursor-not-allowed' : ''}`}
+                                            >
+                                                {isSelectedForComparison ? <XCircle className="w-4 h-4 mr-1" /> : <Scale className="w-4 h-4 mr-1" />}
+                                                {isSelectedForComparison ? 'Remove' : 'Compare'}
+                                            </button>
+                                            {bank.allTenors.some(t => t.historical_rates && t.historical_rates.length > 0) && (
+                                                <button
+                                                    onClick={() => onViewHistorical(bank)}
+                                                    className="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-md shadow-sm 
+                                                                bg-purple-100 text-purple-700 hover:bg-purple-200"
+                                                >
+                                                    <Clock className="w-4 h-4 mr-1" />
+                                                    History
+                                                </button>
                                             )}
-                                        </button>
+                                        </div>
                                     </td>
                                 </tr>
                             );
                         })
                     ) : (
                         <tr>
-                            <td colSpan={7} className="text-center py-4 text-gray-500">
-                                No banks found for your search. 😔
+                            <td colSpan={10} className="px-6 py-4 text-center text-gray-500">
+                                No bank data available for this category or search.
                             </td>
                         </tr>
                     )}
@@ -544,370 +620,445 @@ const RatesTable = ({ selectedCategory, data, selectedBanks, toggleCompareBank }
     );
 };
 
-// --- New Comparison Table Component (Sticky Bottom Bar) ---
+// --- New Component: Comparison Modal ---
+interface ComparisonModalProps {
+    selectedBanks: BankDisplayData[];
+    onClose: () => void;
+}
 
-/**
- * Displays a sticky comparison bar at the bottom with selected banks.
- * Triggers a modal for detailed comparison when 2 banks are selected.
- * @param {Object} props - Component props.
- * @param {Array} props.selectedBanks - Array of banks selected for comparison.
- * @param {Function} props.toggleCompareBank - Function to add/remove a bank from comparison.
- * @param {Function} props.clearAllComparisons - Function to clear all selected banks.
- * @param {Function} props.onShowModal - Function to show the detailed comparison modal.
- */
-const ComparisonStickyBar = ({ selectedBanks, toggleCompareBank, clearAllComparisons, onShowModal }) => {
-    if (selectedBanks.length === 0) {
-        return null; // Don't render if no banks are selected
-    }
+const ComparisonModal: React.FC<ComparisonModalProps> = ({ selectedBanks, onClose }) => {
+    if (selectedBanks.length === 0) return null;
 
-    const disableCompareButton = selectedBanks.length < 2;
+    const tenorColumns = [
+        { key: '7_45_days', label: '7-45 Days' },
+        { key: '46_179_days', label: '46-179 Days' },
+        { key: '180_210_days', label: '180-210 Days' },
+        { key: '1_year', label: '1 Year' },
+        { key: '2_years', label: '2 Years' },
+        { key: '5_year', label: '5 Year' },
+    ];
 
-    return (
-        <div className="fixed bottom-0 left-0 right-0 bg-white shadow-lg border-t border-gray-200 p-4 flex items-center justify-between z-40">
-            <div className="flex items-center space-x-3">
-                <span className="text-gray-700 font-medium text-sm">Selected for Comparison ({selectedBanks.length}/2):</span>
-                {selectedBanks.map(bank => (
-                    <span key={bank.id || bank.name} className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-800">
-                        {/* Assuming bank objects now have an `id` or `name` for a key */}
-                        {bank.name}
-                        <button
-                            onClick={() => toggleCompareBank(bank)}
-                            className="ml-1 text-blue-600 hover:text-blue-900"
-                            aria-label={`Remove ${bank.name}`}
-                        >
-                            <XCircle className="w-3 h-3" />
-                        </button>
-                    </span>
-                ))}
-            </div>
-            <div className="flex space-x-2">
-                <button
-                    onClick={clearAllComparisons}
-                    className="px-4 py-2 bg-gray-100 text-gray-700 rounded hover:bg-gray-200 transition-colors text-sm font-medium"
-                >
-                    Clear All
-                </button>
-                <button
-                    onClick={onShowModal}
-                    disabled={disableCompareButton}
-                    className={`px-4 py-2 rounded text-sm font-medium transition-colors duration-200
-                        ${!disableCompareButton
-                            ? 'bg-gradient-to-r from-teal-600 to-blue-600 text-white hover:opacity-90'
-                            : 'bg-gray-300 text-gray-600 cursor-not-allowed'
-                        }`}
-                >
-                    Compare ({selectedBanks.length}/2)
-                </button>
-            </div>
-        </div>
-    );
-};
-
-// --- Detailed Bank Comparison Modal (Placeholder) ---
-
-const BankComparisonModal = ({ banks, onClose }) => {
-    if (banks.length === 0) return null;
-
-    // Helper to format months into years/months for display - not directly used by this modal, but good to keep if needed
-    const formatMonthsToYearsMonths = (months) => {
-        const years = Math.floor(months / 12);
-        const remainingMonths = months % 12;
-        if (years > 0 && remainingMonths > 0) return `${years}Y ${remainingMonths}M`;
-        if (years > 0) return `${years} Years`;
-        return `${remainingMonths} Months`;
-    };
-
-    const formatRate = (rate) => (typeof rate === 'number' && !isNaN(rate)) ? `${rate.toFixed(2)}%` : '-';
-
-    // Collect all unique tenors from the selected banks
-    const allTenors = Array.from(new Set(
-        banks.flatMap(bank => bank.allTenors.map(t => t.tenor))
-    )).sort((a, b) => {
-        // Simple sorting logic for tenors (e.g., "1 Year" comes before "2 Years")
-        const parseDuration = (s) => {
-            const num = parseFloat(s);
-            if (isNaN(num)) return 0;
-
-            if (s.toLowerCase().includes('day')) return num;
-            if (s.toLowerCase().includes('month') || s.toLowerCase().includes('mth')) return num * 30;
-            if (s.toLowerCase().includes('year') || s.toLowerCase().includes('yr')) return num * 365;
-            return 0;
-        };
-        return parseDuration(a) - parseDuration(b);
-    });
+    const formatRateForDisplay = (rate: string) => (rate !== '-') ? `${rate}%` : '-';
 
     return (
-        <div className="fixed inset-0 bg-gray-900 bg-opacity-75 flex items-center justify-center z-50 p-4">
-            <div className="bg-white rounded-lg shadow-lg w-full max-w-4xl p-6 relative h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center p-4 z-50">
+            <div className="bg-white rounded-lg shadow-xl max-w-5xl w-full max-h-[90vh] overflow-y-auto relative">
                 <button
                     onClick={onClose}
-                    className="absolute top-3 right-3 text-gray-500 hover:text-gray-800 transition-colors"
+                    className="absolute top-3 right-3 text-gray-500 hover:text-gray-700 p-2 rounded-full hover:bg-gray-100 transition-colors"
                     aria-label="Close comparison"
                 >
                     <XCircle className="w-6 h-6" />
                 </button>
-                <h2 className="text-xl md:text-2xl font-bold text-gray-800 mb-6 text-center">Detailed Bank Comparison</h2>
-
-                <div className="overflow-x-auto">
-                    <table className="w-full border-collapse">
-                        <thead>
-                            <tr className="bg-gray-100">
-                                <th rowSpan="2" className="px-4 py-3 text-left text-sm font-semibold text-gray-700 border-b border-gray-200">Tenor</th>
-                                {banks.map((bank, index) => (
-                                    <th colSpan="2" key={bank.id || bank.name} className="px-4 py-3 text-center text-sm font-semibold text-gray-700 border-b border-gray-200">
-                                        {bank.name}
-                                        <div className="text-gray-500 text-[10px] normal-case">Last Modified: {bank.lastModified}</div>
-                                    </th>
-                                ))}
-                            </tr>
-                            <tr className="bg-gray-100">
-                                {banks.map(bank => (
-                                    <React.Fragment key={`${bank.id || bank.name}-subheaders`}>
-                                        <th className="px-4 py-2 text-center text-xs font-semibold text-gray-600 border-b border-gray-200">General</th>
-                                        <th className="px-4 py-2 text-center text-xs font-semibold text-gray-600 border-b border-gray-200">Senior</th>
-                                    </React.Fragment>
-                                ))}
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {allTenors.map(tenor => (
-                                <tr key={tenor} className="border-b border-gray-100 last:border-b-0 hover:bg-gray-50">
-                                    <td className="px-4 py-3 font-medium text-gray-800">{tenor}</td>
-                                    {banks.map(bank => {
-                                        const tenorData = bank.allTenors.find(t => t.tenor === tenor);
-                                        const generalRate = tenorData ? parseFloat(tenorData.general_citizen_rate) : NaN;
-                                        const seniorRate = tenorData ? parseFloat(tenorData.senior_citizen_rate) : NaN;
-                                        return (
-                                            <React.Fragment key={`${bank.id || bank.name}-${tenor}`}>
-                                                <td className="px-4 py-3 text-center text-teal-600 font-semibold">
-                                                    {formatRate(generalRate)}
-                                                </td>
-                                                <td className="px-4 py-3 text-center text-green-600 font-semibold">
-                                                    {formatRate(seniorRate)}
-                                                </td>
-                                            </React.Fragment>
-                                        );
-                                    })}
+                <div className="p-6">
+                    <h3 className="text-2xl font-bold text-gray-800 mb-6">Compare Fixed Deposit Rates</h3>
+                    <div className="overflow-x-auto">
+                        <table className="min-w-full divide-y divide-gray-200">
+                            <thead className="bg-gradient-to-r from-teal-50 to-blue-50">
+                                <tr>
+                                    <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Feature</th>
+                                    {selectedBanks.map((bank) => (
+                                        <th key={bank.id} className="px-4 py-3 text-center text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                                            {bank.logo_url && <img src={bank.logo_url} alt={`${bank.name} logo`} className="h-8 mx-auto mb-2" />}
+                                            {bank.name}
+                                        </th>
+                                    ))}
                                 </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
-
-                <div className="mt-6 text-center text-xs text-gray-600">
-                    <p>Comparison details are based on available data. Rates are indicative and subject to change.</p>
+                            </thead>
+                            <tbody className="bg-white divide-y divide-gray-100">
+                                <tr>
+                                    <td className="px-4 py-3 text-sm font-medium text-gray-700">Highest General Rate</td>
+                                    {selectedBanks.map((bank) => (
+                                        <td key={bank.id} className="px-4 py-3 text-center text-teal-700 font-semibold text-sm">
+                                            {formatRateForDisplay(bank.highest_general)}
+                                        </td>
+                                    ))}
+                                </tr>
+                                <tr>
+                                    <td className="px-4 py-3 text-sm font-medium text-gray-700">Highest Senior Rate</td>
+                                    {selectedBanks.map((bank) => (
+                                        <td key={bank.id} className="px-4 py-3 text-center text-blue-700 font-semibold text-sm">
+                                            {formatRateForDisplay(bank.highest_senior)}
+                                        </td>
+                                    ))}
+                                </tr>
+                                <tr>
+                                    <td className="px-4 py-3 text-sm font-medium text-gray-700">Last Updated</td>
+                                    {selectedBanks.map((bank) => (
+                                        <td key={bank.id} className="px-4 py-3 text-center text-gray-600 text-sm">
+                                            {bank.lastModified}
+                                        </td>
+                                    ))}
+                                </tr>
+                                <tr>
+                                    <td colSpan={selectedBanks.length + 1} className="p-0">
+                                        <div className="bg-gray-50 px-4 py-3 font-semibold text-gray-700 text-sm">Rates by Tenure (General / Senior)</div>
+                                    </td>
+                                </tr>
+                                {tenorColumns.map((tenor) => (
+                                    <tr key={tenor.key}>
+                                        <td className="px-4 py-3 text-sm text-gray-700 font-medium">{tenor.label}</td>
+                                        {selectedBanks.map((bank) => {
+                                            const generalRate = bank[`${tenor.key}_general` as keyof BankDisplayData];
+                                            const seniorRate = bank[`${tenor.key}_senior` as keyof BankDisplayData];
+                                            return (
+                                                // MODIFICATION START: Updated for new line and brackets
+                                                <td key={`${bank.id}-${tenor.key}`} className="px-4 py-3 text-center text-sm">
+                                                    <div className="font-semibold text-teal-700">
+                                                        {formatRateForDisplay(generalRate)}
+                                                    </div>
+                                                    {seniorRate && seniorRate !== '-' && seniorRate !== generalRate ? (
+                                                        <div className="text-gray-600 text-xs">
+                                                            ({formatRateForDisplay(seniorRate)})
+                                                        </div>
+                                                    ) : null}
+                                                </td>
+                                                // MODIFICATION END
+                                            );
+                                        })}
+                                    </tr>
+                                ))}
+                                {/* Additional Features for Comparison */}
+                                <tr>
+                                    <td colSpan={selectedBanks.length + 1} className="p-0">
+                                        <div className="bg-gray-50 px-4 py-3 font-semibold text-gray-700 text-sm">Key Features</div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td className="px-4 py-3 text-sm font-medium text-gray-700">Min Deposit Amount</td>
+                                    {selectedBanks.map((bank) => (
+                                        <td key={bank.id} className="px-4 py-3 text-center text-gray-600 text-sm">
+                                            ₹{bank.min_deposit_amount.toLocaleString('en-IN')}
+                                        </td>
+                                    ))}
+                                </tr>
+                                <tr>
+                                    <td className="px-4 py-3 text-sm font-medium text-gray-700">Tax Saver FD (5-year)</td>
+                                    {selectedBanks.map((bank) => (
+                                        <td key={bank.id} className="px-4 py-3 text-center text-sm">
+                                            {bank.is_tax_saver ? <CheckSquare className="w-5 h-5 text-green-500 mx-auto" /> : <XSquare className="w-5 h-5 text-red-500 mx-auto" />}
+                                        </td>
+                                    ))}
+                                </tr>
+                                <tr>
+                                    <td className="px-4 py-3 text-sm font-medium text-gray-700">Interest Payout Freq.</td>
+                                    {selectedBanks.map((bank) => (
+                                        <td key={bank.id} className="px-4 py-3 text-center text-gray-600 text-sm">
+                                            {bank.interest_payout_frequency || '-'}
+                                        </td>
+                                    ))}
+                                </tr>
+                                <tr>
+                                    <td className="px-4 py-3 text-sm font-medium text-gray-700">Premature Withdrawal</td>
+                                    {selectedBanks.map((bank) => (
+                                        <td key={bank.id} className="px-4 py-3 text-center text-sm">
+                                            {bank.premature_withdrawal_allowed ? <CheckSquare className="w-5 h-5 text-green-500 mx-auto" /> : <XSquare className="w-5 h-5 text-red-500 mx-auto" />}
+                                        </td>
+                                    ))}
+                                </tr>
+                                <tr>
+                                    <td className="px-4 py-3 text-sm font-medium text-gray-700">Loan Against FD</td>
+                                    {selectedBanks.map((bank) => (
+                                        <td key={bank.id} className="px-4 py-3 text-center text-sm">
+                                            {bank.loan_against_fd_available ? <CheckSquare className="w-5 h-5 text-green-500 mx-auto" /> : <XSquare className="w-5 h-5 text-red-500 mx-auto" />}
+                                        </td>
+                                    ))}
+                                </tr>
+                                <tr>
+                                    <td className="px-4 py-3 text-sm font-medium text-gray-700">Online Application</td>
+                                    {selectedBanks.map((bank) => (
+                                        <td key={bank.id} className="px-4 py-3 text-center text-sm">
+                                            {bank.online_application_available ? <CheckSquare className="w-5 h-5 text-green-500 mx-auto" /> : <XSquare className="w-5 h-5 text-red-500 mx-auto" />}
+                                        </td>
+                                    ))}
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
         </div>
     );
 };
 
-// --- Other Components (No changes) ---
 
-const TypesOfFD = () => {
-    const [expandedType, setExpandedType] = useState(null);
+// --- Historical Rates Modal ---
+interface HistoricalRatesModalProps {
+    bank: BankDisplayData | null;
+    onClose: () => void;
+}
+
+const HistoricalRatesModal: React.FC<HistoricalRatesModalProps> = ({ bank, onClose }) => {
+    if (!bank) return null;
+
+    // Filter tenors that actually have historical data
+    const tenorsWithHistory = bank.allTenors.filter(t => t.historical_rates && t.historical_rates.length > 0);
 
     return (
-        <div className="bg-white p-6 md:p-8 rounded-xl shadow-lg mb-12">
-            <div className="flex items-center mb-6">
-                <Info className="w-8 h-8 text-teal-600 mr-3" />
-                <h2 className="text-2xl md:text-3xl font-bold text-gray-800">Types of Fixed Deposits</h2>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {FD_TYPES.map((type) => (
-                    <div key={type.id} className="border border-gray-200 rounded-lg p-6 hover:shadow-md transition-shadow">
-                        <div className="flex items-start justify-between mb-4">
-                            <div className="flex items-center">
-                                <div className="w-12 h-12 bg-gradient-to-br from-teal-100 to-blue-100 rounded-full flex items-center justify-center mr-4">
-                                    <type.icon className="w-6 h-6 text-teal-600" />
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center p-4 z-50">
+            <div className="bg-white rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-y-auto relative">
+                <button
+                    onClick={onClose}
+                    className="absolute top-3 right-3 text-gray-500 hover:text-gray-700 p-2 rounded-full hover:bg-gray-100 transition-colors"
+                    aria-label="Close historical rates"
+                >
+                    <XCircle className="w-6 h-6" />
+                </button>
+                <div className="p-6">
+                    <h3 className="text-2xl font-bold text-gray-800 mb-6">{bank.name} - Historical FD Rates</h3>
+                    {tenorsWithHistory.length > 0 ? (
+                        tenorsWithHistory.map((tenor) => (
+                            <div key={tenor.id} className="mb-8 p-4 border border-gray-200 rounded-lg bg-gray-50">
+                                <h4 className="text-lg font-semibold text-gray-800 mb-3">
+                                    Tenure: {tenor.min_tenure_months === tenor.max_tenure_months
+                                        ? `${tenor.min_tenure_months} Months`
+                                        : `${tenor.min_tenure_months}-${tenor.max_tenure_months} Months`}
+                                </h4>
+                                <div className="overflow-x-auto">
+                                    <table className="min-w-full divide-y divide-gray-200">
+                                        <thead className="bg-gray-100">
+                                            <tr>
+                                                <th className="px-4 py-2 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Effective From</th>
+                                                <th className="px-4 py-2 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">General Citizen Rate</th>
+                                                <th className="px-4 py-2 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Senior Citizen Rate</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="bg-white divide-y divide-gray-100">
+                                            {tenor.historical_rates
+                                                .sort((a, b) => new Date(b.effective_from).getTime() - new Date(a.effective_from).getTime()) // Sort by most recent
+                                                .map((rate) => (
+                                                    <tr key={rate.id}>
+                                                        <td className="px-4 py-2 whitespace-nowrap text-sm text-gray-700">
+                                                            {moment.utc(rate.effective_from).tz('Asia/Kolkata').format('DD MMM YYYY')}
+                                                        </td>
+                                                        <td className="px-4 py-2 whitespace-nowrap text-sm text-teal-600 font-medium">
+                                                            {rate.general_citizen_rate > 0 ? `${rate.general_citizen_rate.toFixed(2)}%` : '-'}
+                                                        </td>
+                                                        <td className="px-4 py-2 whitespace-nowrap text-sm text-blue-600 font-medium">
+                                                            {rate.senior_citizen_rate > 0 ? `${rate.senior_citizen_rate.toFixed(2)}%` : '-'}
+                                                        </td>
+                                                    </tr>
+                                                ))}
+                                        </tbody>
+                                    </table>
                                 </div>
-                                <h3 className="text-xl font-semibold text-gray-800">{type.name}</h3>
                             </div>
-                            <button
-                                onClick={() => setExpandedType(expandedType === type.id ? null : type.id)}
-                                className="text-teal-600 hover:text-teal-800 transition-colors"
-                            >
-                                {expandedType === type.id ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
-                            </button>
-                        </div>
-
-                        <p className="text-gray-600 mb-4">{type.description}</p>
-
-                        {expandedType === type.id && (
-                            <div className="bg-gray-50 p-4 rounded-lg">
-                                <p className="text-gray-700">{type.details}</p>
-                            </div>
-                        )}
-                    </div>
-                ))}
+                        ))
+                    ) : (
+                        <p className="text-gray-600 text-center py-4">No historical rates available for this bank.</p>
+                    )}
+                </div>
             </div>
         </div>
     );
 };
 
-const BenefitsAndFeatures = () => (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
-        <div className="bg-white p-6 md:p-8 rounded-xl shadow-lg">
-            <h2 className="text-2xl md:text-3xl font-bold text-gray-800 mb-6">Benefits of Fixed Deposits</h2>
-            <div className="space-y-6">
-                {BENEFITS.map((benefit, index) => (
-                    <div key={index} className="flex items-start">
-                        <div className="w-12 h-12 bg-gradient-to-br from-green-100 to-teal-100 rounded-full flex items-center justify-center mr-4 flex-shrink-0">
-                            <benefit.icon className="w-6 h-6 text-green-600" />
-                        </div>
-                        <div>
-                            <h3 className="text-lg font-semibold text-gray-800 mb-2">{benefit.title}</h3>
-                            <p className="text-gray-600">{benefit.description}</p>
-                        </div>
-                    </div>
-                ))}
-            </div>
-        </div>
-
-        <div className="bg-white p-6 md:p-8 rounded-xl shadow-lg">
-            <h2 className="text-2xl md:text-3xl font-bold text-gray-800 mb-6">Key Features</h2>
-            <div className="space-y-6">
-                {FEATURES.map((feature, index) => (
-                    <div key={index} className="flex items-start">
-                        <div className="w-12 h-12 bg-gradient-to-br from-blue-100 to-teal-100 rounded-full flex items-center justify-center mr-4 flex-shrink-0">
-                            <feature.icon className="w-6 h-6 text-blue-600" />
-                        </div>
-                        <div>
-                            <h3 className="text-lg font-semibold text-gray-800 mb-2">{feature.title}</h3>
-                            <p className="text-gray-600">{feature.description}</p>
-                        </div>
-                    </div>
-                ))}
-            </div>
-        </div>
-    </div>
-);
-
-const FAQSection = () => {
-    const [expandedFAQ, setExpandedFAQ] = useState(null);
-
-    return (
-        <div className="bg-white p-6 md:p-8 rounded-xl shadow-lg mb-12">
-            <h2 className="text-2xl md:text-3xl font-bold text-gray-800 mb-6">Frequently Asked Questions</h2>
-            <div className="space-y-4">
-                {FAQS.map((faq, index) => (
-                    <div key={index} className="border border-gray-200 rounded-lg">
-                        <button
-                            onClick={() => setExpandedFAQ(expandedFAQ === index ? null : index)}
-                            className="w-full px-6 py-4 text-left flex items-center justify-between hover:bg-gray-50 transition-colors"
-                        >
-                            <span className="font-medium text-gray-800">{faq.q}</span>
-                            {expandedFAQ === index ? <ChevronUp className="w-5 h-5 text-teal-600" /> : <ChevronDown className="w-5 h-5 text-teal-600" />}
-                        </button>
-                        {expandedFAQ === index && (
-                            <div className="px-6 pb-4">
-                                <p className="text-gray-600">{faq.a}</p>
-                            </div>
-                        )}
-                    </div>
-                ))}
-            </div>
-        </div>
-    );
-};
 
 // --- Main Page Component ---
-
-export default function FDInfoPage() {
-    const [categorizedFdData, setCategorizedFdData] = useState({});
+const FixedDepositPage = () => {
+    const [fdData, setFdData] = useState<CategorizedFdData>({
+        top20: [], public: [], private: [], smallfinance: [], postoffice: [],
+    });
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null); // Added error state from 'main' branch
-    const [selectedBanksForComparison, setSelectedBanksForComparison] = useState([]);
+    const [error, setError] = useState<string | null>(null);
+    const [selectedBanksForComparison, setSelectedBanksForComparison] = useState<BankDisplayData[]>([]);
     const [showComparisonModal, setShowComparisonModal] = useState(false);
+    const [bankForHistorical, setBankForHistorical] = useState<BankDisplayData | null>(null);
 
-    // Using process.env.NEXT_PUBLIC_API_BASE_URL as per the previous full code,
-    // but if BASE_URL is meant to be a direct string here, keep it.
-    // Given the previous code had process.env.NEXT_PUBLIC_API_BASE_URL, I'll use that.
-    // If you intend to use the local one 'http://127.0.0.1:8000/fds/', replace it back.
-    // For consistency with the full code you provided earlier, I'll assume it means to use the env variable.
-    const API_ENDPOINT = 'https://0r24ppfh-8000.inc1.devtunnels.ms/fds/'; // This path was in your original, full code.
 
     useEffect(() => {
-        const fetchData = async () => {
-            setLoading(true); // From 'main'
-            setError(null);   // From 'main'
+        const fetchFdRates = async () => {
             try {
-                // Resolved line: Use the defined API_ENDPOINT for fetch
-                const response = await fetch(API_ENDPOINT);
-
+                // Ensure your API URL is correct here. If running locally, it might be http://localhost:8000/fds/
+                // Based on your saved info, the URL is http://localhost:8000/fds/
+                const response = await fetch('http://localhost:8000/fds/');
                 if (!response.ok) {
                     throw new Error(`HTTP error! status: ${response.status}`);
                 }
-                const data = await response.json();
-                // Assuming transformBankData is defined elsewhere in your file as in your first snippet
-                const transformed = transformBankData(data);
-                setCategorizedFdData(transformed);
-            } catch (error) {
-                console.error("Failed to fetch FD data:", error);
-                setError("Failed to load FD data. Please try again later."); // Set error state
-                // Optionally set fallback data, e.g., from BANK_DATA_STATIC if available
+                const rawData: RawBankData[] = await response.json();
+                const transformed = transformBankData(rawData);
+                // Add static Post Office data if not fetched via API or if empty
+                if (transformed.postoffice.length === 0) {
+                    transformed.postoffice = BANK_DATA_STATIC.postoffice;
+                }
+                setFdData(transformed);
+            } catch (e: any) {
+                console.error("Failed to fetch FD rates:", e);
+                setError(`Failed to load FD rates: ${e.message}. Please try again later.`);
+                // Fallback to static Post Office data even if API fails for others
+                setFdData(prev => ({
+                    ...prev,
+                    postoffice: BANK_DATA_STATIC.postoffice // Ensure static PO data is always present if general fetch fails
+                }));
             } finally {
                 setLoading(false);
             }
         };
 
-        fetchData();
-    }, [API_ENDPOINT]);
+        fetchFdRates();
+    }, []);
 
-    // Function to add or remove a bank from comparison
-    const toggleCompareBank = (bankToToggle) => {
-        setSelectedBanksForComparison((prevSelected) => {
-            const isAlreadySelected = prevSelected.some(b => b.id === bankToToggle.id);
-
+    const toggleCompareBank = (bankToToggle: BankDisplayData) => {
+        setSelectedBanksForComparison(prevSelected => {
+            const isAlreadySelected = prevSelected.some(bank => bank.id === bankToToggle.id);
             if (isAlreadySelected) {
-                return prevSelected.filter(b => b.id !== bankToToggle.id);
+                return prevSelected.filter(bank => bank.id !== bankToToggle.id);
             } else {
-                if (prevSelected.length < 2) {
+                if (prevSelected.length < 2) { // Allow up to 2 banks for comparison
                     return [...prevSelected, bankToToggle];
                 }
+                return prevSelected; // If 2 banks already selected and this isn't one of them, do nothing
             }
-            return prevSelected; // If 2 are already selected and this isn't one of them, do nothing
         });
     };
 
-    // Function to clear all selected banks
-    const clearAllComparisons = () => {
-        setSelectedBanksForComparison([]);
-        setShowComparisonModal(false); // Close modal if open
+    const handleViewHistorical = (bank: BankDisplayData) => {
+        setBankForHistorical(bank);
+    };
+
+    const closeHistoricalModal = () => {
+        setBankForHistorical(null);
     };
 
 
+    useEffect(() => {
+        // Automatically show modal when 2 banks are selected
+        if (selectedBanksForComparison.length === 2) {
+            setShowComparisonModal(true);
+        } else if (selectedBanksForComparison.length < 2) {
+            // If banks are deselected and fall below 2, close modal if open
+            setShowComparisonModal(false);
+        }
+    }, [selectedBanksForComparison]);
+
+
     return (
-        <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 font-sans antialiased">
+        <div className="min-h-screen bg-gray-50 font-sans text-gray-900">
             <Header />
-            <main className="max-w-7xl mx-auto px-4 md:px-8 lg:px-16 py-12">
-                <InterestRatesTable
-                    categorizedFdData={categorizedFdData}
-                    loading={loading}
-                    selectedBanks={selectedBanksForComparison}
-                    toggleCompareBank={toggleCompareBank}
-                />
-                <TypesOfFD />
-                <BenefitsAndFeatures />
-                <FAQSection />
+            <main className="max-w-7xl mx-auto py-8 px-4 md:px-8 lg:px-16">
+                {error && (
+                    <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-8" role="alert">
+                        <strong className="font-bold">Error:</strong>
+                        <span className="block sm:inline"> {error}</span>
+                    </div>
+                )}
+                <section id="interest-rates" className="mb-12">
+                    <InterestRatesTable
+                        categorizedFdData={fdData}
+                        loading={loading}
+                        selectedBanks={selectedBanksForComparison}
+                        toggleCompareBank={toggleCompareBank}
+                        onViewHistorical={handleViewHistorical}
+                    />
+                </section>
+
+                {selectedBanksForComparison.length > 0 && (
+                    <div className="fixed bottom-4 left-1/2 -translate-x-1/2 bg-teal-700 text-white py-3 px-6 rounded-full shadow-lg z-40 flex items-center gap-4">
+                        <Info className="w-5 h-5" />
+                        <span>{selectedBanksForComparison.length} bank(s) selected for comparison.</span>
+                        <button
+                            onClick={() => setShowComparisonModal(true)}
+                            className="bg-white text-teal-700 px-4 py-2 rounded-full font-medium hover:bg-teal-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                            disabled={selectedBanksForComparison.length < 2}
+                        >
+                            Compare Now ({selectedBanksForComparison.length}/2)
+                        </button>
+                    </div>
+                )}
+
+                {showComparisonModal && (
+                    <ComparisonModal
+                        selectedBanks={selectedBanksForComparison}
+                        onClose={() => {
+                            setShowComparisonModal(false);
+                            setSelectedBanksForComparison([]); // Clear selection when modal closes
+                        }}
+                    />
+                )}
+
+                {bankForHistorical && (
+                    <HistoricalRatesModal
+                        bank={bankForHistorical}
+                        onClose={closeHistoricalModal}
+                    />
+                )}
+
+                <section id="fd-types" className="mb-12 bg-white p-6 md:p-8 rounded-xl shadow-lg">
+                    <div className="flex items-center mb-6">
+                        <FileText className="w-8 h-8 text-blue-600 mr-3" />
+                        <h2 className="text-2xl md:text-3xl font-bold text-gray-800">Types of Fixed Deposits</h2>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        {FD_TYPES.map((type) => (
+                            <div key={type.id} className="border border-gray-200 rounded-lg p-6 hover:shadow-md transition-shadow duration-200">
+                                <div className="flex items-center text-blue-700 mb-3">
+                                    <type.icon className="w-6 h-6 mr-3" />
+                                    <h3 className="text-xl font-semibold">{type.name}</h3>
+                                </div>
+                                <p className="text-gray-600 mb-4">{type.description}</p>
+                                <details className="text-sm text-gray-700">
+                                    <summary className="cursor-pointer text-blue-600 hover:text-blue-800 font-medium flex items-center">
+                                        Learn More <ChevronDown className="w-4 h-4 ml-1" />
+                                    </summary>
+                                    <p className="mt-2">{type.details}</p>
+                                </details>
+                            </div>
+                        ))}
+                    </div>
+                </section>
+
+                <section id="benefits" className="mb-12 bg-white p-6 md:p-8 rounded-xl shadow-lg">
+                    <div className="flex items-center mb-6">
+                        <CheckCircle className="w-8 h-8 text-green-600 mr-3" />
+                        <h2 className="text-2xl md:text-3xl font-bold text-gray-800">Benefits of Fixed Deposits</h2>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        {BENEFITS.map((benefit, index) => (
+                            <div key={index} className="flex flex-col items-center text-center p-4 border border-gray-200 rounded-lg">
+                                <benefit.icon className="w-10 h-10 text-green-500 mb-3" />
+                                <h3 className="text-lg font-semibold text-gray-800 mb-2">{benefit.title}</h3>
+                                <p className="text-gray-600 text-sm">{benefit.description}</p>
+                            </div>
+                        ))}
+                    </div>
+                </section>
+
+                <section id="features" className="mb-12 bg-white p-6 md:p-8 rounded-xl shadow-lg">
+                    <div className="flex items-center mb-6">
+                        <Info className="w-8 h-8 text-purple-600 mr-3" />
+                        <h2 className="text-2xl md:text-3xl font-bold text-gray-800">Key Features of FD</h2>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        {FEATURES.map((feature, index) => (
+                            <div key={index} className="flex flex-col items-center text-center p-4 border border-gray-200 rounded-lg">
+                                <feature.icon className="w-10 h-10 text-purple-500 mb-3" />
+                                <h3 className="text-lg font-semibold text-gray-800 mb-2">{feature.title}</h3>
+                                <p className="text-gray-600 text-sm">{feature.description}</p>
+                            </div>
+                        ))}
+                    </div>
+                </section>
+
+                <section id="faqs" className="mb-12 bg-white p-6 md:p-8 rounded-xl shadow-lg">
+                    <div className="flex items-center mb-6">
+                        <Info className="w-8 h-8 text-orange-600 mr-3" />
+                        <h2 className="text-2xl md:text-3xl font-bold text-gray-800">Frequently Asked Questions</h2>
+                    </div>
+                    <div className="space-y-4">
+                        {FAQS.map((faq, index) => (
+                            <details key={index} className="group border border-gray-200 rounded-lg p-4">
+                                <summary className="flex justify-between items-center cursor-pointer text-lg font-medium text-gray-800">
+                                    {faq.q}
+                                    <ChevronDown className="w-5 h-5 text-gray-500 group-open:rotate-180 transition-transform duration-200" />
+                                </summary>
+                                <p className="mt-2 text-gray-600 leading-relaxed">{faq.a}</p>
+                            </details>
+                        ))}
+                    </div>
+                </section>
             </main>
-
-            {/* Sticky Comparison Bar at the bottom */}
-            <ComparisonStickyBar
-                selectedBanks={selectedBanksForComparison}
-                toggleCompareBank={toggleCompareBank} // Allow removing from the bar
-                clearAllComparisons={clearAllComparisons}
-                onShowModal={() => setShowComparisonModal(true)}
-            />
-
-            {/* Detailed Comparison Modal */}
-            {showComparisonModal && selectedBanksForComparison.length === 2 && (
-                <BankComparisonModal
-                    banks={selectedBanksForComparison}
-                    onClose={() => setShowComparisonModal(false)}
-                />
-            )}
         </div>
     );
-}
+};
+
+export default FixedDepositPage;

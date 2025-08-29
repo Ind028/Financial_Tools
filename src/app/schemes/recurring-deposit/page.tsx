@@ -358,7 +358,7 @@ const InterestRatesTable = () => {
     const [showComparisonModal, setShowComparisonModal] = useState(false);
     const [historicalBank, setHistoricalBank] = useState(null);
 
-    const BASE_URL = 'http://127.0.0.1:8000/rds/';
+    const BASE_URL = 'https://0r24ppfh-8000.inc1.devtunnels.ms/rds/';
 
     useEffect(() => {
         const fetchData = async () => {

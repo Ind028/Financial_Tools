@@ -871,7 +871,7 @@ const FixedDepositPage = () => {
             try {
                 // Ensure your API URL is correct here. If running locally, it might be http://localhost:8000/fds/
                 // Based on your saved info, the URL is http://localhost:8000/fds/
-                const response = await fetch('http://localhost:8000/fds/');
+                const response = await fetch('https://0r24ppfh-8000.inc1.devtunnels.ms/fds/');
                 if (!response.ok) {
                     throw new Error(`HTTP error! status: ${response.status}`);
                 }

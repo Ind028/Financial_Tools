@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
-import { PieChart, Pie, Cell, ResponsiveContainer, Legend } from "recharts";
+import { PieChart, Pie, Cell, ResponsiveContainer, Legend, ComposedChart, CartesianGrid, XAxis, YAxis, Tooltip, Bar, Line } from "recharts";
 
 const COLORS = ["#0088FE", "#00C49F", "#FFBB28", "#FF8042"];
 
@@ -68,6 +68,22 @@ export default function InHandSalaryCalculator() {
     { name: "PF", value: pf },
     { name: "Gratuity", value: gratuity },
     { name: "Tax", value: tax },
+  ];
+
+  // Salary breakdown chart data
+  const breakdownChartData = [
+    { month: 1, basic: basic/12, hra: hra/12, other: other/12, tax: tax/12, total: takeHomeMonthly },
+    { month: 2, basic: basic/12, hra: hra/12, other: other/12, tax: tax/12, total: takeHomeMonthly },
+    { month: 3, basic: basic/12, hra: hra/12, other: other/12, tax: tax/12, total: takeHomeMonthly },
+    { month: 4, basic: basic/12, hra: hra/12, other: other/12, tax: tax/12, total: takeHomeMonthly },
+    { month: 5, basic: basic/12, hra: hra/12, other: other/12, tax: tax/12, total: takeHomeMonthly },
+    { month: 6, basic: basic/12, hra: hra/12, other: other/12, tax: tax/12, total: takeHomeMonthly },
+    { month: 7, basic: basic/12, hra: hra/12, other: other/12, tax: tax/12, total: takeHomeMonthly },
+    { month: 8, basic: basic/12, hra: hra/12, other: other/12, tax: tax/12, total: takeHomeMonthly },
+    { month: 9, basic: basic/12, hra: hra/12, other: other/12, tax: tax/12, total: takeHomeMonthly },
+    { month: 10, basic: basic/12, hra: hra/12, other: other/12, tax: tax/12, total: takeHomeMonthly },
+    { month: 11, basic: basic/12, hra: hra/12, other: other/12, tax: tax/12, total: takeHomeMonthly },
+    { month: 12, basic: basic/12, hra: hra/12, other: other/12, tax: tax/12, total: takeHomeMonthly },
   ];
 
   // Download CSV
@@ -188,6 +204,25 @@ export default function InHandSalaryCalculator() {
         </div>
         {/* Analytics and Breakdown below */}
         <div className="max-w-6xl mx-auto mt-8">
+          {/* Monthly Breakdown Chart */}
+          <div className="bg-white rounded-xl shadow-lg p-6 mb-8">
+            <h2 className="text-xl font-semibold text-black mb-6">Monthly Salary Breakdown</h2>
+            <div className="h-80">
+              <ResponsiveContainer width="100%" height="100%">
+                <ComposedChart data={breakdownChartData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis dataKey="month" tick={{ fontSize: 12 }} />
+                  <YAxis tick={{ fontSize: 12 }} tickFormatter={(value) => `₹${(value/1000).toFixed(0)}k`} />
+                  <Tooltip formatter={(value, name) => [`₹${Number(value).toLocaleString()}`, name]} labelStyle={{ color: '#000' }} />
+                  <Legend />
+                  <Bar dataKey="basic" stackId="a" fill="#0088FE" name="Basic Salary" />
+                  <Bar dataKey="hra" stackId="a" fill="#00C49F" name="HRA" />
+                  <Bar dataKey="other" stackId="a" fill="#FFBB28" name="Other" />
+                  <Line type="monotone" dataKey="total" stroke="#1e40af" strokeWidth={3} dot={{ fill: '#1e40af', strokeWidth: 2, r: 4 }} name="Take Home" />
+                </ComposedChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
           {/* Download CSV Button */}
           <div className="mb-6 flex items-center gap-4">
             <button onClick={handleDownloadCSV} className="bg-gradient-to-r from-teal-500 to-blue-600 text-white px-4 py-2 rounded font-semibold shadow hover:from-teal-600 hover:to-blue-700 transition-all">Download Breakdown (CSV)</button>

@@ -189,38 +189,27 @@ export default function SWPCalculator() {
   }
 
   return (
-    <>
-      {/* Hero Section */}
-      <header className="bg-gradient-to-r from-teal-700 via-blue-700 to-teal-600 text-white pt-16 pb-10 px-4 md:px-8 lg:px-16 relative overflow-hidden">
-        <div className="absolute top-0 left-0 w-full h-full opacity-10 pointer-events-none">
-          <div className="absolute top-20 left-10 w-32 h-32 bg-white rounded-full"></div>
-          <div className="absolute bottom-10 right-20 w-40 h-40 bg-white rounded-full"></div>
-          <div className="absolute top-1/2 right-1/4 w-24 h-24 bg-white rounded-full"></div>
+    <div className="min-h-screen bg-gray-50 py-8">
+      <div className="max-w-7xl mx-auto px-4">
+        {/* Header */}
+        <div className="text-center mb-8">
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">Systematic Withdrawal Plan (SWP) Calculator</h1>
+          <p className="text-gray-600">Plan your regular withdrawals and understand how long your investment will last</p>
         </div>
-        <div className="max-w-3xl mx-auto text-center relative z-10">
-          <h1 className="text-4xl md:text-5xl font-extrabold mb-4 leading-tight">SWP Calculator</h1>
-          <p className="text-lg md:text-xl text-teal-100 max-w-2xl mx-auto">Calculate how long your investment will last and total returns with regular withdrawals</p>
-        </div>
-        {/* Optional: Tab bar placeholder for future multi-loan navigation */}
-        {/* <div className="flex justify-center mt-8">
-          <div className="bg-white rounded-2xl shadow-lg flex overflow-x-auto">
-            <button className="px-6 py-3 font-semibold text-white bg-gradient-to-r from-teal-600 to-blue-600 rounded-2xl shadow">SWP</button>
-            <button className="px-6 py-3 font-semibold text-gray-700">SIP</button>
-          </div>
-        </div> */}
-      </header>
-      <div className="min-h-screen bg-gray-50 py-10">
-        <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6">
         {/* Left: Input Form and Pie Chart */}
-        <div className="col-span-2 bg-white rounded-xl shadow-lg p-8 border border-blue-100 flex flex-col justify-between min-h-[600px]">
-          <h2 className="text-2xl font-bold text-gray-800 mb-6">SWP Calculator</h2>
-          {renderSlider("Initial Investment", initialInvestment, 10000, 10000000, 1000, "₹", (v) => setInitialInvestment(v))}
-          {renderSlider("Monthly Withdrawal", monthlyWithdrawal, 100, initialInvestment, 100, "₹", (v) => setMonthlyWithdrawal(v))}
-          {renderSlider("Expected Annual Return Rate", annualReturnRate, 0, 20, 0.1, "%", (v) => setAnnualReturnRate(v))}
-          {error && <div className="text-red-600 font-medium mt-2">{error}</div>}
-          <div className="mt-8">
-            <h3 className="font-bold text-lg mb-2 text-gray-800">Investment Composition</h3>
-            <div className="w-full h-56">
+        <div className="col-span-2">
+          <div className="bg-white rounded-lg shadow p-6 mb-6">
+            <h2 className="text-xl font-semibold text-gray-800 mb-6">Input Parameters</h2>
+            {renderSlider("Initial Investment", initialInvestment, 10000, 10000000, 1000, "₹", (v) => setInitialInvestment(v))}
+            {renderSlider("Monthly Withdrawal", monthlyWithdrawal, 100, initialInvestment, 100, "₹", (v) => setMonthlyWithdrawal(v))}
+            {renderSlider("Expected Annual Return Rate", annualReturnRate, 0, 20, 0.1, "%", (v) => setAnnualReturnRate(v))}
+            {error && <div className="text-red-600 font-medium mt-2">{error}</div>}
+          </div>
+
+          <div className="bg-white rounded-lg shadow p-6">
+            <h3 className="text-xl font-semibold text-gray-800 mb-4">Investment Composition</h3>
+            <div className="w-full h-[300px]">
               <ResponsiveContainer>
                 <PieChart>
                   <Pie
@@ -229,7 +218,7 @@ export default function SWPCalculator() {
                     cy="50%"
                     labelLine={false}
                     label={({ name, percent }) => `${name}: ${percent ? (percent * 100).toFixed(0) : 0}%`}
-                    outerRadius={90}
+                    outerRadius={100}
                     fill="#8884d8"
                     dataKey="value"
                   >
@@ -237,33 +226,35 @@ export default function SWPCalculator() {
                       <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                     ))}
                   </Pie>
-                  <Legend />
+                  <Legend verticalAlign="bottom" height={36} />
                 </PieChart>
               </ResponsiveContainer>
             </div>
           </div>
         </div>
         {/* Right: Summary Card */}
-        <div className="col-span-1 flex flex-col gap-8">
+        <div className="col-span-1">
           {result && (
-            <div className="bg-white rounded-xl shadow-lg p-8 border border-blue-100 flex flex-col gap-4 items-center justify-center min-h-[400px]">
-              <h3 className="text-lg font-semibold text-blue-800 mb-2">Your SWP Plan</h3>
-              <div className="text-3xl font-bold text-green-600 mb-2">
-                {result.months} months
+            <div className="bg-white rounded-lg shadow p-6 sticky top-4">
+              <h3 className="text-xl font-semibold text-gray-800 mb-4">Summary</h3>
+              <div className="bg-blue-50 rounded-lg p-4 mb-4">
+                <div className="text-2xl font-bold text-blue-600 mb-1">
+                  {result.months} months
+                </div>
+                <div className="text-sm text-gray-600">Investment Duration: <span className="font-medium">{result.years} years {result.remainingMonths} months</span></div>
               </div>
-              <div className="text-gray-700 text-sm mb-4">Your investment will last for <span className="font-semibold">{result.years} years {result.remainingMonths} months</span></div>
-              <div className="w-full flex flex-col gap-2">
-                <div className="flex justify-between text-base">
-                  <span>Total Withdrawn</span>
-                  <span className="font-semibold">₹{result.totalWithdrawn.toLocaleString()}</span>
+              <div className="space-y-4">
+                <div className="flex justify-between items-center py-2 border-b border-gray-100">
+                  <span className="text-gray-600">Total Withdrawn</span>
+                  <span className="font-semibold text-gray-900">₹{result.totalWithdrawn.toLocaleString()}</span>
                 </div>
-                <div className="flex justify-between text-base">
-                  <span>Total Returns</span>
-                  <span className="font-semibold">₹{result.totalReturns.toLocaleString()}</span>
+                <div className="flex justify-between items-center py-2 border-b border-gray-100">
+                  <span className="text-gray-600">Total Returns</span>
+                  <span className="font-semibold text-gray-900">₹{result.totalReturns.toLocaleString()}</span>
                 </div>
-                <div className="flex justify-between text-base">
-                  <span>Final Balance</span>
-                  <span className="font-semibold">₹{result.finalBalance.toLocaleString()}</span>
+                <div className="flex justify-between items-center py-2">
+                  <span className="text-gray-600">Final Balance</span>
+                  <span className="font-semibold text-gray-900">₹{result.finalBalance.toLocaleString()}</span>
                 </div>
               </div>
             </div>
@@ -327,7 +318,7 @@ export default function SWPCalculator() {
           </div>
         </div>
       )}
+      </div>
     </div>
-    </>
   );
 }

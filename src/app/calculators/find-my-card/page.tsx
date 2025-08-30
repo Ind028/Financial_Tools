@@ -2,11 +2,11 @@
 
 import React, { useState } from 'react';
 //import { CreditCard, Star, Shield, Plane, Coffee, Car, Film, Wallet, Home, Phone, ArrowRight, Search, Calculator, User, DollarSign, ShoppingBag, Fuel, MapPin, Gamepad2, Smartphone, Zap, Baby, PiggyBank, Globe, Award, Tv } from 'lucide-react';
-import { 
-  CreditCard, Star, Shield, Plane, Coffee, Car, Film, Wallet, Home, Phone, 
-  ArrowRight, Search, Calculator, User, DollarSign, ShoppingBag, Fuel, MapPin, 
-  Gamepad2, Smartphone, Zap, Baby, PiggyBank, Globe, Award, Tv, Check, X, 
-  BarChart3, ArrowUpDown 
+import {
+  CreditCard, Star, Shield, Plane, Coffee, Car, Film, Wallet, Home, Phone,
+  ArrowRight, Search, Calculator, User, DollarSign, ShoppingBag, Fuel, MapPin,
+  Gamepad2, Smartphone, Zap, Baby, PiggyBank, Globe, Award, Tv, Check, X,
+  BarChart3, ArrowUpDown, Sparkles, Brain
 } from 'lucide-react';
 interface FullUserInput {
   age: number;
@@ -251,14 +251,14 @@ const CreditCardRecommender = () => {
   const getOttSpendingEstimate = () => {
     const spending = formData.monthly_ott_spend;
     if (!spending) return '';
-    
+
     const estimates = {
       'low': 'Estimated: ₹200-500/month (Netflix Basic/Hotstar)',
       'medium': 'Estimated: ₹500-1,200/month (Multiple platforms)',
       'high': 'Estimated: ₹1,200-2,500/month (Premium subscriptions)',
       'very-high': 'Estimated: ₹2,500+/month (All major platforms + Premium)'
     };
-    
+
     return estimates[spending] || '';
   };
 
@@ -272,7 +272,7 @@ const CreditCardRecommender = () => {
           <div className="absolute bottom-10 right-20 w-40 h-40 bg-white rounded-full"></div>
           <div className="absolute top-1/2 right-1/4 w-24 h-24 bg-white rounded-full"></div>
         </div>
-        
+
         <div className="max-w-7xl mx-auto text-center relative z-10">
           <div className="flex items-center justify-center mb-6">
             <div className="w-16 h-16 bg-white bg-opacity-20 rounded-2xl flex items-center justify-center mr-4">
@@ -303,14 +303,14 @@ const CreditCardRecommender = () => {
               Detailed comparison of your selected credit cards
             </p>
             <div className="flex justify-center gap-4">
-              <button 
+              <button
                 onClick={() => setShowComparison(false)}
                 className="text-blue-600 hover:text-blue-800 font-semibold inline-flex items-center"
               >
                 <ArrowRight className="w-4 h-4 mr-1 rotate-180" />
                 Back to Results
               </button>
-              <button 
+              <button
                 onClick={resetForm}
                 className="text-gray-600 hover:text-gray-800 font-semibold"
               >
@@ -345,7 +345,7 @@ const CreditCardRecommender = () => {
                     </div>
                   ))}
                 </div>
-                
+
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-4 py-3 border-b border-gray-100">
                   <div className="font-semibold text-gray-700">Annual Fee</div>
                   {selectedCardsForComparison.map((card, index) => (
@@ -461,7 +461,7 @@ const CreditCardRecommender = () => {
                     </div>
                   ))}
                 </div>
-                
+
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-4 py-3 border-b border-gray-100">
                   <div className="font-semibold text-gray-700">Minimum Age</div>
                   {selectedCardsForComparison.map((card, index) => (
@@ -493,21 +493,25 @@ const CreditCardRecommender = () => {
 
   if (showResults) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 font-sans antialiased">
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-purple-50 font-sans antialiased">
         <Header />
 
         <main className="max-w-7xl mx-auto py-12 px-4 md:py-16 md:px-8 lg:py-20 lg:px-16">
           <div className="text-center mb-12">
-            <h2 className="text-3xl md:text-4xl font-bold text-gray-800 mb-4">
-              Your Personalized Recommendations
+            <div className="inline-flex items-center bg-gradient-to-r from-blue-100 to-purple-100 rounded-full px-4 py-2 mb-4">
+              <Sparkles className="w-4 h-4 text-purple-600 mr-2" />
+              <span className="text-sm font-semibold text-purple-700">Personally Curated For You</span>
+            </div>
+            <h2 className="text-3xl md:text-4xl font-bold bg-gradient-to-r from-blue-700 to-purple-700 bg-clip-text text-transparent mb-4">
+              Your Perfect Credit Card Matches
             </h2>
             <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-              Based on your preferences, here are the best credit cards for you
+              Based on your unique preferences, here are the cards that will maximize your rewards and benefits
             </p>
             <div className="flex justify-center gap-4 mt-6">
-              <button 
+              <button
                 onClick={resetForm}
-                className="text-blue-600 hover:text-blue-800 font-semibold inline-flex items-center"
+                className="text-blue-600 hover:text-blue-800 font-semibold inline-flex items-center transition-colors"
               >
                 <ArrowRight className="w-4 h-4 mr-1 rotate-180" />
                 Start Over
@@ -515,161 +519,387 @@ const CreditCardRecommender = () => {
               {selectedCardsForComparison.length >= 2 && (
                 <button
                   onClick={showComparisonView}
-                  className="bg-white rounded-2xl border border-gray-200 shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden text-sm ${selectedIds.includes(card.id)"
+                  className="bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 text-sm flex items-center px-6 py-3 font-semibold hover:scale-105"
                 >
-                  <BarChart3 className="w-4 h-4 mr-2" />
+                  <BarChart3 className="w-5 h-5 mr-2" />
                   Compare Selected ({selectedCardsForComparison.length})
                 </button>
               )}
             </div>
             {selectedCardsForComparison.length > 0 && (
-              <div className="mt-4 text-sm text-gray-500">
+              <div className="mt-4 text-sm text-gray-500 bg-white/50 rounded-full px-4 py-2 inline-block backdrop-blur-sm">
                 Select up to 3 cards to compare • {selectedCardsForComparison.length}/3 selected
               </div>
             )}
           </div>
 
           {recommendations.length === 0 ? (
-            <div className="bg-white rounded-2xl p-8 shadow-lg text-center">
-              <div className="w-24 h-24 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-6">
+            <div className="bg-white/80 backdrop-blur-sm rounded-3xl p-8 shadow-2xl border border-white/20 text-center">
+              <div className="w-24 h-24 bg-gradient-to-br from-blue-100 to-purple-100 rounded-full flex items-center justify-center mx-auto mb-6">
                 <CreditCard className="w-12 h-12 text-blue-600" />
               </div>
-                           <h3 className="text-2xl font-bold text-gray-800 mb-3">No Perfect Match Found</h3>
+              <h3 className="text-2xl font-bold text-gray-800 mb-3">No Perfect Match Found</h3>
               <p className="text-gray-600 mb-6">
                 We couldn't find cards that match all your criteria perfectly. Try adjusting your preferences.
               </p>
               <button
                 onClick={resetForm}
-                className="bg-gradient-to-r from-blue-600 to-teal-600 text-white px-6 py-3 rounded-lg hover:from-blue-700 hover:to-teal-700 transition-all duration-200 font-semibold"
+                className="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-8 py-4 rounded-xl hover:shadow-lg hover:scale-105 transition-all duration-200 font-semibold"
               >
                 Try Again
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mb-12">
               {recommendations.map((card, index) => (
-                <div 
-                  key={index} 
-                  className={`bg-white rounded-2xl shadow-lg overflow-hidden border-2 transition-all duration-200 ${selectedCardsForComparison.some(c => c.card_name === card.card_name) ? 'border-blue-500 ring-2 ring-blue-200' : 'border-transparent'}`}
+                <div
+                  key={index}
+                  className={`group relative bg-white/90 backdrop-blur-sm rounded-3xl shadow-xl overflow-hidden border transition-all duration-300 hover:scale-105 hover:shadow-2xl ${selectedCardsForComparison.some(c => c.card_name === card.card_name)
+                      ? 'border-blue-400 ring-2 ring-blue-200 shadow-blue-100'
+                      : 'border-white/30 hover:border-purple-200'
+                    }`}
+                  style={{
+                    minHeight: '480px',
+                    background: 'linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.9) 100%)'
+                  }}
                 >
-                  <div className="bg-gradient-to-r from-blue-600 to-teal-600 text-white p-6">
-                    <div className="flex justify-between items-start">
-                      <div>
-                        <h3 className="text-xl font-bold">{card.card_name}</h3>
-                        <p className="text-blue-100 text-sm">{card.bank}</p>
-                      </div>
-                      <div className="bg-white bg-opacity-20 rounded-lg px-2 py-1 text-xs font-semibold">
-                        {card.type}
+
+
+                  {/* Card Header */}
+                  <div className="bg-gradient-to-br from-blue-600 via-purple-600 to-teal-600 text-white p-6 pt-12 relative overflow-hidden">
+                    {/* Recommended Badge */}
+                    <div className="absolute top-4 right-4 z-10">
+                      <div className="bg-gradient-to-r from-amber-400 to-orange-500 text-white text-xs px-3 py-1 rounded-full font-bold flex items-center shadow-lg">
+                        <Star className="w-3 h-3 mr-1 fill-current" />
+                        #{index + 1} Pick
                       </div>
                     </div>
-                  </div>
-                  
-                  <div className="p-6">
-                    <div className="flex justify-between items-center mb-4">
-                      <div>
-                        <div className="text-sm text-gray-700">Annual Fee</div>
-                        <div className="text-lg font-bold text-gray-700">
-                          {card.annual_fee === 0 ? 'FREE' : `₹${card.annual_fee}`}
+                    <div className="absolute inset-0 bg-gradient-to-br from-white/10 to-transparent"></div>
+                    <div className="relative z-10">
+                      <h3 className="text-lg font-bold mb-1 leading-tight">{card.card_name}</h3>
+                      <p className="text-white/90 text-sm font-medium">{card.bank}</p>
+                      <div className="mt-3 flex items-center justify-between">
+                        <div className="bg-white/20 rounded-lg px-3 py-1 text-xs font-semibold backdrop-blur-sm">
+                          {card.type}
+                        </div>
+                        <div className="flex items-center text-white/90">
+                          <Zap className="w-4 h-4 mr-1" />
+                          <span className="text-xs font-semibold">AI Matched</span>
                         </div>
                       </div>
-                      <div>
-                        <div className="text-sm text-gray-500">Reward Rate</div>
-                        <div className="text-lg font-bold text-green-600">{card.reward_rate}</div>
+                    </div>
+
+                    {/* Decorative elements */}
+                    <div className="absolute -top-6 -right-6 w-24 h-24 bg-white/10 rounded-full"></div>
+                    <div className="absolute -bottom-4 -left-4 w-16 h-16 bg-white/5 rounded-full"></div>
+                  </div>
+
+                  {/* Card Content */}
+                  <div className="p-6 flex flex-col flex-1">
+                    {/* Fee and Rewards */}
+                    <div className="flex justify-between items-start mb-6">
+                      <div className="text-center">
+                        <div className="text-xs text-gray-500 font-medium mb-1">Annual Fee</div>
+                        <div className={`text-lg font-bold ${card.annual_fee === 0 ? 'text-green-600' : 'text-gray-800'}`}>
+                          {card.annual_fee === 0 ? 'FREE' : `₹${card.annual_fee.toLocaleString()}`}
+                        </div>
+                      </div>
+                      <div className="text-center">
+                        <div className="text-xs text-gray-500 font-medium mb-1">Reward Rate</div>
+                        <div className="text-lg font-bold text-gradient bg-gradient-to-r from-green-600 to-teal-600 bg-clip-text text-transparent">
+                          {card.reward_rate}
+                        </div>
                       </div>
                     </div>
-                    
+
+                    {/* Best For Tags */}
                     <div className="mb-4">
-                      <div className="text-sm text-gray-500 mb-2">Best For</div>
-                      <div className="flex flex-wrap gap-2">
+                      <div className="text-xs text-gray-500 font-medium mb-2">Perfect For</div>
+                      <div className="flex flex-wrap gap-1">
                         {card.best_for.slice(0, 3).map((use, i) => (
-                          <span key={i} className="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded">
+                          <span
+                            key={i}
+                            className="bg-gradient-to-r from-blue-50 to-purple-50 border border-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full font-medium"
+                          >
                             {use}
                           </span>
                         ))}
                       </div>
                     </div>
-                    
-                    <div className="mb-6">
-                      <div className="text-sm text-gray-500 mb-2">Top Features</div>
+
+                    {/* Top Features */}
+                    <div className="mb-6 flex-1">
+                      <div className="text-xs text-gray-500 font-medium mb-3">Key Benefits</div>
                       <ul className="space-y-2">
                         {card.features.slice(0, 3).map((feature, i) => (
                           <li key={i} className="flex items-start">
-                            <Check className="w-4 h-4 text-green-500 mt-0.5 mr-2 flex-shrink-0" />
-                            <span className="text-sm">{feature}</span>
+                            <div className="bg-gradient-to-br from-green-400 to-teal-500 rounded-full p-0.5 mr-3 mt-0.5">
+                              <Check className="w-3 h-3 text-white" />
+                            </div>
+                            <span className="text-sm text-gray-700 leading-relaxed">{feature}</span>
                           </li>
                         ))}
                       </ul>
                     </div>
-                    
+
+                    {/* Action Button */}
                     <button
                       onClick={() => toggleCardForComparison(card)}
-                      className={`w-full py-2 rounded-lg font-medium flex items-center justify-center ${selectedCardsForComparison.some(c => c.card_name === card.card_name) ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-800 hover:bg-gray-200'}`}
+                      className={`w-full py-3 rounded-xl font-semibold flex items-center justify-center transition-all duration-200 ${selectedCardsForComparison.some(c => c.card_name === card.card_name)
+                          ? 'bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-lg hover:shadow-xl'
+                          : 'bg-gray-50 text-gray-700 hover:bg-gray-100 border border-gray-200 hover:border-gray-300'
+                        }`}
                     >
                       {selectedCardsForComparison.some(c => c.card_name === card.card_name) ? (
                         <>
                           <Check className="w-4 h-4 mr-2" />
-                          Selected
+                          Selected for Comparison
                         </>
                       ) : (
                         <>
                           <ArrowUpDown className="w-4 h-4 mr-2" />
-                          Compare
+                          Add to Compare
                         </>
                       )}
                     </button>
                   </div>
+
+                  {/* Hover Effect Overlay */}
+                  <div className="absolute inset-0 bg-gradient-to-br from-blue-600/5 to-purple-600/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none rounded-3xl"></div>
                 </div>
               ))}
             </div>
           )}
-          
-          <div className="bg-white rounded-2xl shadow-lg p-6 md:p-8">
-            <h3 className="text-xl font-bold text-gray-800 mb-6">How We Selected These Cards</h3>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="flex items-start">
-                <div className="bg-blue-100 p-3 rounded-lg mr-4">
-                  <Calculator className="w-6 h-6 text-blue-600" />
-                </div>
-                <div>
-                  <h4 className="font-semibold text-gray-800 mb-2">Spending Analysis</h4>
-                  <p className="text-gray-600 text-sm">
-                    We matched cards with high rewards in categories where you spend the most.
-                  </p>
-                </div>
+
+          {/* Selection Process Explanation */}
+          <div className="bg-white/80 backdrop-blur-sm rounded-3xl shadow-xl p-8 border border-white/30">
+            <div className="text-center mb-8">
+              <div className="inline-flex items-center bg-gradient-to-r from-purple-100 to-blue-100 rounded-full px-4 py-2 mb-4">
+                <Brain className="w-4 h-4 text-purple-600 mr-2" />
+                <span className="text-sm font-semibold text-purple-700">AI-Powered Selection</span>
               </div>
-              <div className="flex items-start">
-                <div className="bg-teal-100 p-3 rounded-lg mr-4">
-                  <User className="w-6 h-6 text-teal-600" />
+              <h3 className="text-2xl font-bold bg-gradient-to-r from-gray-700 to-gray-900 bg-clip-text text-transparent mb-2">
+                How We Curated Your Perfect Matches
+              </h3>
+              <p className="text-gray-600">Our advanced algorithm analyzed your preferences to find these tailored recommendations</p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+              <div className="text-center group">
+                <div className="bg-gradient-to-br from-blue-100 to-blue-200 p-4 rounded-2xl mx-auto w-16 h-16 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-200">
+                  <Calculator className="w-8 h-8 text-blue-600" />
                 </div>
-                <div>
-                  <h4 className="font-semibold text-gray-800 mb-2">Lifestyle Fit</h4>
-                  <p className="text-gray-600 text-sm">
-                    Cards were selected based on your travel habits, dining preferences, and lifestyle.
-                  </p>
-                </div>
+                <h4 className="font-bold text-gray-800 mb-2">Smart Spending Analysis</h4>
+                <p className="text-gray-600 text-sm leading-relaxed">
+                  We matched cards with maximum rewards in your top spending categories
+                </p>
               </div>
-              <div className="flex items-start">
-                <div className="bg-purple-100 p-3 rounded-lg mr-4">
-                  <Shield className="w-6 h-6 text-purple-600" />
+
+              <div className="text-center group">
+                <div className="bg-gradient-to-br from-purple-100 to-purple-200 p-4 rounded-2xl mx-auto w-16 h-16 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-200">
+                  <User className="w-8 h-8 text-purple-600" />
                 </div>
-                <div>
-                  <h4 className="font-semibold text-gray-800 mb-2">Eligibility</h4>
-                  <p className="text-gray-600 text-sm">
-                    We ensured recommended cards match your income, credit score, and other requirements.
-                  </p>
+                <h4 className="font-bold text-gray-800 mb-2">Lifestyle Optimization</h4>
+                <p className="text-gray-600 text-sm leading-relaxed">
+                  Cards selected based on your travel, dining, and entertainment preferences
+                </p>
+              </div>
+
+              <div className="text-center group">
+                <div className="bg-gradient-to-br from-teal-100 to-teal-200 p-4 rounded-2xl mx-auto w-16 h-16 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-200">
+                  <Shield className="w-8 h-8 text-teal-600" />
                 </div>
+                <h4 className="font-bold text-gray-800 mb-2">Eligibility Verified</h4>
+                <p className="text-gray-600 text-sm leading-relaxed">
+                  All recommendations match your income, credit score, and eligibility criteria
+                </p>
               </div>
             </div>
           </div>
         </main>
       </div>
     );
+
+    // return (
+    //   <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 font-sans antialiased">
+    //     <Header />
+
+    //     <main className="max-w-7xl mx-auto py-12 px-4 md:py-16 md:px-8 lg:py-20 lg:px-16">
+    //       <div className="text-center mb-12">
+    //         <h2 className="text-3xl md:text-4xl font-bold text-gray-800 mb-4">
+    //           Your Personalized Recommendations
+    //         </h2>
+    //         <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+    //           Based on your preferences, here are the best credit cards for you
+    //         </p>
+    //         <div className="flex justify-center gap-4 mt-6">
+    //           <button
+    //             onClick={resetForm}
+    //             className="text-blue-600 hover:text-blue-800 font-semibold inline-flex items-center"
+    //           >
+    //             <ArrowRight className="w-4 h-4 mr-1 rotate-180" />
+    //             Start Over
+    //           </button>
+    //           {selectedCardsForComparison.length >= 2 && (
+    //             <button
+    //               onClick={showComparisonView}
+    //               className="bg-white rounded-2xl border border-gray-300 shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden text-sm flex items-center px-4 py-2 text-gray-900 font-semibold hover:bg-blue-50"
+    //             >
+    //               <BarChart3 className="w-5 h-5 mr-2 text-blue-600" />
+    //               Compare Selected ({selectedCardsForComparison.length})
+    //             </button>
+    //           )}
+
+
+    //         </div>
+    //         {selectedCardsForComparison.length > 0 && (
+    //           <div className="mt-4 text-sm text-gray-500">
+    //             Select up to 3 cards to compare • {selectedCardsForComparison.length}/3 selected
+    //           </div>
+    //         )}
+    //       </div>
+
+    //       {recommendations.length === 0 ? (
+    //         <div className="bg-white rounded-2xl p-8 shadow-lg text-center">
+    //           <div className="w-24 h-24 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-6">
+    //             <CreditCard className="w-12 h-12 text-blue-600" />
+    //           </div>
+    //           <h3 className="text-2xl font-bold text-gray-800 mb-3">No Perfect Match Found</h3>
+    //           <p className="text-gray-600 mb-6">
+    //             We couldn't find cards that match all your criteria perfectly. Try adjusting your preferences.
+    //           </p>
+    //           <button
+    //             onClick={resetForm}
+    //             className="bg-gradient-to-r from-blue-600 to-teal-600 text-white px-6 py-3 rounded-lg hover:from-blue-700 hover:to-teal-700 transition-all duration-200 font-semibold"
+    //           >
+    //             Try Again
+    //           </button>
+    //         </div>
+    //       ) : (
+    //         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+    //           {recommendations.map((card, index) => (
+    //             <div
+    //               key={index}
+    //               className={`bg-white rounded-2xl shadow-lg overflow-hidden border-2 transition-all duration-200 ${selectedCardsForComparison.some(c => c.card_name === card.card_name) ? 'border-blue-500 ring-2 ring-blue-200' : 'border-transparent'}`}
+    //             >
+    //               <div className="bg-gradient-to-r from-blue-600 to-teal-600 text-white p-6">
+    //                 <div className="flex justify-between items-start">
+    //                   <div>
+    //                     <h3 className="text-xl font-bold">{card.card_name}</h3>
+    //                     <p className="text-blue-100 text-sm">{card.bank}</p>
+    //                   </div>
+    //                   <div className="bg-white bg-opacity-20 rounded-lg px-2 py-1 text-xs font-semibold">
+    //                     {card.type}
+    //                   </div>
+    //                 </div>
+    //               </div>
+
+    //               <div className="p-6">
+    //                 <div className="flex justify-between items-center mb-4">
+    //                   <div>
+    //                     <div className="text-sm text-gray-700">Annual Fee</div>
+    //                     <div className="text-lg font-bold text-gray-700">
+    //                       {card.annual_fee === 0 ? 'FREE' : `₹${card.annual_fee}`}
+    //                     </div>
+    //                   </div>
+    //                   <div>
+    //                     <div className="text-sm text-gray-500">Reward Rate</div>
+    //                     <div className="text-lg font-bold text-green-600">{card.reward_rate}</div>
+    //                   </div>
+    //                 </div>
+
+    //                 <div className="mb-4">
+    //                   <div className="text-sm text-gray-500 mb-2">Best For</div>
+    //                   <div className="flex flex-wrap gap-2">
+    //                     {card.best_for.slice(0, 3).map((use, i) => (
+    //                       <span key={i} className="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded">
+    //                         {use}
+    //                       </span>
+    //                     ))}
+    //                   </div>
+    //                 </div>
+
+    //                 <div className="mb-6">
+    //                   <div className="text-sm text-gray-500 mb-2">Top Features</div>
+    //                   <ul className="space-y-2">
+    //                     {card.features.slice(0, 3).map((feature, i) => (
+    //                       <li key={i} className="flex items-start">
+    //                         <Check className="w-4 h-4 text-green-500 mt-0.5 mr-2 flex-shrink-0" />
+    //                         <span className="text-sm">{feature}</span>
+    //                       </li>
+    //                     ))}
+    //                   </ul>
+    //                 </div>
+
+    //                 <button
+    //                   onClick={() => toggleCardForComparison(card)}
+    //                   className={`w-full py-2 rounded-lg font-medium flex items-center justify-center ${selectedCardsForComparison.some(c => c.card_name === card.card_name) ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-800 hover:bg-gray-200'}`}
+    //                 >
+    //                   {selectedCardsForComparison.some(c => c.card_name === card.card_name) ? (
+    //                     <>
+    //                       <Check className="w-4 h-4 mr-2" />
+    //                       Selected
+    //                     </>
+    //                   ) : (
+    //                     <>
+    //                       <ArrowUpDown className="w-4 h-4 mr-2" />
+    //                       Compare
+    //                     </>
+    //                   )}
+    //                 </button>
+    //               </div>
+    //             </div>
+    //           ))}
+    //         </div>
+    //       )}
+
+    //       <div className="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+    //         <h3 className="text-xl font-bold text-gray-800 mb-6">How We Selected These Cards</h3>
+    //         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+    //           <div className="flex items-start">
+    //             <div className="bg-blue-100 p-3 rounded-lg mr-4">
+    //               <Calculator className="w-6 h-6 text-blue-600" />
+    //             </div>
+    //             <div>
+    //               <h4 className="font-semibold text-gray-800 mb-2">Spending Analysis</h4>
+    //               <p className="text-gray-600 text-sm">
+    //                 We matched cards with high rewards in categories where you spend the most.
+    //               </p>
+    //             </div>
+    //           </div>
+    //           <div className="flex items-start">
+    //             <div className="bg-teal-100 p-3 rounded-lg mr-4">
+    //               <User className="w-6 h-6 text-teal-600" />
+    //             </div>
+    //             <div>
+    //               <h4 className="font-semibold text-gray-800 mb-2">Lifestyle Fit</h4>
+    //               <p className="text-gray-600 text-sm">
+    //                 Cards were selected based on your travel habits, dining preferences, and lifestyle.
+    //               </p>
+    //             </div>
+    //           </div>
+    //           <div className="flex items-start">
+    //             <div className="bg-purple-100 p-3 rounded-lg mr-4">
+    //               <Shield className="w-6 h-6 text-purple-600" />
+    //             </div>
+    //             <div>
+    //               <h4 className="font-semibold text-gray-800 mb-2">Eligibility</h4>
+    //               <p className="text-gray-600 text-sm">
+    //                 We ensured recommended cards match your income, credit score, and other requirements.
+    //               </p>
+    //             </div>
+    //           </div>
+    //         </div>
+    //       </div>
+    //     </main>
+    //   </div>
+    // );
   }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 font-sans antialiased">
       <Header />
-      
+
       <main className="max-w-5xl mx-auto py-12 px-4 md:py-16 md:px-8 lg:py-20 lg:px-16">
         <div className="bg-white rounded-2xl shadow-xl p-8 md:p-12">
           <div className="text-center mb-12">
@@ -688,7 +918,7 @@ const CreditCardRecommender = () => {
                 <User className="w-6 h-6 mr-3 text-blue-600" />
                 Essential Information
               </h3>
-              
+
               <div className="grid md:grid-cols-2 gap-6">
                 <div>
                   <label className="block font-bold text-gray-800 mb-3">Your Age</label>
@@ -795,7 +1025,7 @@ const CreditCardRecommender = () => {
                 <DollarSign className="w-6 h-6 mr-3 text-blue-600" />
                 Monthly Spending Patterns
               </h3>
-              
+
               <div className="grid md:grid-cols-2 gap-6">
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-3 flex items-center">
@@ -916,7 +1146,7 @@ const CreditCardRecommender = () => {
                 <Globe className="w-6 h-6 mr-3 text-indigo-600" />
                 Lifestyle & Preferences
               </h3>
-              
+
               <div className="grid md:grid-cols-2 gap-6">
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-3 flex items-center">
@@ -1028,7 +1258,7 @@ const CreditCardRecommender = () => {
                 <MapPin className="w-6 h-6 mr-3 text-blue-600" />
                 Additional Information
               </h3>
-              
+
               <div className="grid md:grid-cols-2 gap-6">
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-3">City Tier</label>
@@ -1096,11 +1326,10 @@ const CreditCardRecommender = () => {
                 type="button"
                 onClick={generateRecommendations}
                 disabled={!isFormComplete() || loading}
-                className={`px-12 py-4 rounded-xl font-bold text-lg transition-all duration-200 inline-flex items-center ${
-                  isFormComplete()
-                    ? 'bg-gradient-to-r from-teal-600 to-blue-600 text-white hover:from-teal-700 hover:to-blue-700 shadow-lg hover:shadow-xl'
-                    : 'bg-gray-200 text-gray-500 cursor-not-allowed'
-                }`}
+                className={`px-12 py-4 rounded-xl font-bold text-lg transition-all duration-200 inline-flex items-center ${isFormComplete()
+                  ? 'bg-gradient-to-r from-teal-600 to-blue-600 text-white hover:from-teal-700 hover:to-blue-700 shadow-lg hover:shadow-xl'
+                  : 'bg-gray-200 text-gray-500 cursor-not-allowed'
+                  }`}
               >
                 {loading ? 'Loading...' : 'Find My Best Cards'}
                 <ArrowRight className="w-5 h-5 ml-3" />

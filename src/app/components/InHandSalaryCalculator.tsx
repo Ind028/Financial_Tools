@@ -113,7 +113,7 @@ export default function InHandSalaryCalculator() {
         </div>
         <div className="max-w-3xl mx-auto text-center relative z-10">
           <h1 className="text-4xl md:text-5xl font-extrabold mb-4 leading-tight">In-Hand Salary Calculator</h1>
-          <p className="text-lg md:text-xl text-teal-100 max-w-2xl mx-auto">Estimate your monthly and annual in-hand salary with a detailed breakdown</p>
+          <p className="text-lg md:text-xl text-teal-100 max-w-2xl mx-auto text-gray-800">Estimate your monthly and annual in-hand salary with a detailed breakdown</p>
         </div>
       </header>
       <div className="min-h-screen bg-gray-50 py-10">
@@ -121,7 +121,7 @@ export default function InHandSalaryCalculator() {
           {/* Left: Input Form and Pie Chart */}
           <div className="col-span-2 bg-white rounded-xl shadow-lg p-8 border border-blue-100 flex flex-col justify-between min-h-[600px]">
             <h2 className="text-2xl font-bold text-gray-800 mb-6">In-Hand Salary Calculator</h2>
-            <div className="mb-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="mb-4 grid grid-cols-1 md:grid-cols-2 gap-4 text-gray-800">
               <div>
                 <label className="block font-medium mb-1">Cost to Company (CTC)</label>
                 <input type="number" value={ctc} onChange={e => setCtc(Number(e.target.value))} className="w-full border border-blue-200 rounded px-3 py-2" min={0} />
@@ -185,7 +185,7 @@ export default function InHandSalaryCalculator() {
                 ₹{takeHomeMonthly.toLocaleString()}
               </div>
               <div className="text-gray-700 text-sm mb-4">Take Home Monthly Salary</div>
-              <div className="w-full flex flex-col gap-2">
+              <div className="w-full flex flex-col gap-2 text-gray-800">
                 <div className="flex justify-between text-base">
                   <span>Annual In-Hand</span>
                   <span className="font-semibold">₹{takeHomeAnnual.toLocaleString()}</span>
@@ -231,7 +231,7 @@ export default function InHandSalaryCalculator() {
           {/* Breakdown Table */}
           <div className="bg-white rounded-xl shadow-lg p-6">
             <h2 className="text-xl font-semibold text-black mb-4">Salary Breakdown</h2>
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto text-gray-800">
               <table className="min-w-full text-sm border border-blue-100 rounded-xl">
                 <thead className="bg-blue-100">
                   <tr>

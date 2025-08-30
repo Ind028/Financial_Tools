@@ -27,7 +27,7 @@ export default function StudyAbroadBudgetPlanner() {
   const balanceSheet = availableTotal - expectedCost;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 text-gray-800">
       <header className="bg-gradient-to-r from-teal-700 via-blue-700 to-teal-600 text-white pt-20 pb-10 px-4 md:px-8 lg:px-16">
         <h1 className="text-4xl md:text-5xl font-extrabold mb-4">Study Abroad Budget Planner</h1>
         <p className="text-lg md:text-xl text-teal-100 max-w-2xl mx-auto">Calculate total cost for studying abroad including living expenses</p>

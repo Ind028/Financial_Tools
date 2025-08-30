@@ -42,16 +42,16 @@ export default function WeddingBudgetCalculator() {
         <h1 className="text-4xl md:text-5xl font-extrabold mb-4">Wedding Budget Calculator</h1>
         <p className="text-lg md:text-xl text-teal-100 max-w-2xl mx-auto">Plan and budget for your wedding expenses with category breakdown</p>
       </header>
-      <div className="max-w-xl mx-auto p-4 md:p-6">
+      <div className="max-w-xl mx-auto p-4 md:p-6 text-gray-800">
         <div className="bg-white rounded-xl shadow-lg p-8 border border-blue-100">
           <div className="mb-6 grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="block font-medium mb-1">Total Budget (₹)</label>
-              <input type="number" value={budget} onChange={e => { setBudget(Number(e.target.value)); setRemaining(Number(e.target.value) - totalSpent); }} className="w-full border border-blue-200 rounded px-3 py-2" min={0} />
+              <input type="number" value={budget} onChange={e => { setBudget(Number(e.target.value)); setRemaining(Number(e.target.value) - totalSpent); }} className="w-full border border-blue-200 rounded px-3 py-2" />
             </div>
             <div>
               <label className="block font-medium mb-1">Number of Guests</label>
-              <input type="number" value={guests} onChange={e => setGuests(Number(e.target.value))} className="w-full border border-blue-200 rounded px-3 py-2" min={1} />
+              <input type="number" value={guests} onChange={e => setGuests(Number(e.target.value))} className="w-full border border-blue-200 rounded px-3 py-2"  />
             </div>
           </div>
           {SECTIONS.map(section => (

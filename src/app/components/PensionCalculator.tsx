@@ -129,12 +129,12 @@ export default function PensionCalculator() {
         <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8">
           {/* Left: Input Form and Pie Chart */}
           <div className="col-span-2 bg-white rounded-xl shadow-lg p-8 border border-blue-100 flex flex-col justify-between min-h-[600px]">
-            <h2 className="text-2xl font-bold text-gray-800 mb-6">Pension Calculator</h2>
+            <h2 className="text-2xl font-bold text-black mb-6">Pension Calculator</h2>
             <div className="mb-4">
-              <label className="block font-medium mb-1">Current Annual Income</label>
+              <label className="block font-medium mb-1 text-black">Current Annual Income</label>
               <div className="flex flex-wrap gap-2">
                 {INCOME_OPTIONS.map(opt => (
-                  <label key={opt} className={`px-3 py-1 rounded border cursor-pointer ${incomeRange === opt ? 'bg-blue-100 border-blue-400 font-semibold' : 'border-blue-200 bg-white'}`}>
+                  <label key={opt} className={`px-3 py-1 rounded border cursor-pointer text-black ${incomeRange === opt ? 'bg-blue-100 border-blue-400 font-semibold' : 'border-blue-200 bg-white'}`}>
                     <input type="radio" name="income" value={opt} checked={incomeRange === opt} onChange={() => setIncomeRange(opt)} className="mr-2" />
                     {opt}
                   </label>
@@ -142,25 +142,25 @@ export default function PensionCalculator() {
               </div>
             </div>
             <div className="mb-4">
-              <label className="block font-medium mb-1">Date of Birth</label>
-              <input type="date" value={dob} onChange={e => setDob(e.target.value)} className="w-full border border-blue-200 rounded px-3 py-2" />
-              {dob && <div className="text-xs text-blue-700 mt-1">Your age is {currentAge} years</div>}
+              <label className="block font-medium mb-1 text-black">Date of Birth</label>
+              <input type="date" value={dob} onChange={e => setDob(e.target.value)} className="w-full border border-blue-200 rounded px-3 py-2 text-black" />
+              {dob && <div className="text-xs text-black mt-1">Your age is {currentAge} years</div>}
             </div>
             <div className="mb-4 grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block font-medium mb-1">First Name</label>
-                <input type="text" value={firstName} onChange={e => setFirstName(e.target.value)} className="w-full border border-blue-200 rounded px-3 py-2" />
+                <label className="block font-medium mb-1 text-black">First Name</label>
+                <input type="text" value={firstName} onChange={e => setFirstName(e.target.value)} className="w-full border border-blue-200 rounded px-3 py-2 text-black" />
               </div>
               <div>
-                <label className="block font-medium mb-1">Last Name</label>
-                <input type="text" value={lastName} onChange={e => setLastName(e.target.value)} className="w-full border border-blue-200 rounded px-3 py-2" />
+                <label className="block font-medium mb-1 text-black">Last Name</label>
+                <input type="text" value={lastName} onChange={e => setLastName(e.target.value)} className="w-full border border-blue-200 rounded px-3 py-2 text-black" />
               </div>
             </div>
             <div className="mb-4">
-              <label className="block font-medium mb-1">Gender</label>
+              <label className="block font-medium mb-1 text-black">Gender</label>
               <div className="flex gap-4">
                 {GENDERS.map(opt => (
-                  <label key={opt} className="flex items-center gap-1">
+                  <label key={opt} className="flex items-center gap-1 text-black">
                     <input type="radio" name="gender" value={opt} checked={gender === opt} onChange={() => setGender(opt)} />
                     {opt}
                   </label>
@@ -169,19 +169,19 @@ export default function PensionCalculator() {
             </div>
             <div className="mb-4 grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block font-medium mb-1">Mobile Number</label>
-                <input type="tel" value={mobile} onChange={e => setMobile(e.target.value)} className="w-full border border-blue-200 rounded px-3 py-2" />
+                <label className="block font-medium mb-1 text-black">Mobile Number</label>
+                <input type="tel" value={mobile} onChange={e => setMobile(e.target.value)} className="w-full border border-blue-200 rounded px-3 py-2 text-black" />
               </div>
               <div>
-                <label className="block font-medium mb-1">Email ID</label>
-                <input type="email" value={email} onChange={e => setEmail(e.target.value)} className="w-full border border-blue-200 rounded px-3 py-2" />
+                <label className="block font-medium mb-1 text-black">Email ID</label>
+                <input type="email" value={email} onChange={e => setEmail(e.target.value)} className="w-full border border-blue-200 rounded px-3 py-2 text-black" />
               </div>
             </div>
             <div className="mb-4">
-              <label className="block font-medium mb-1">Are you NRI/PIO/OCI?</label>
+              <label className="block font-medium mb-1 text-black">Are you NRI/PIO/OCI?</label>
               <div className="flex gap-4">
                 {['Yes', 'No'].map(opt => (
-                  <label key={opt} className="flex items-center gap-1">
+                  <label key={opt} className="flex items-center gap-1 text-black">
                     <input type="radio" name="nri" value={opt} checked={nri === opt} onChange={() => setNri(opt)} />
                     {opt}
                   </label>
@@ -189,10 +189,10 @@ export default function PensionCalculator() {
               </div>
             </div>
             <div className="mb-4">
-              <label className="block font-medium mb-1">Are you or your spouse working/retired from State Bank Group?</label>
+              <label className="block font-medium mb-1 text-black">Are you or your spouse working/retired from State Bank Group?</label>
               <div className="flex gap-4">
                 {['Yes', 'No'].map(opt => (
-                  <label key={opt} className="flex items-center gap-1">
+                  <label key={opt} className="flex items-center gap-1 text-black">
                     <input type="radio" name="sbiEmployee" value={opt} checked={sbiEmployee === opt} onChange={() => setSbiEmployee(opt)} />
                     {opt}
                   </label>
@@ -200,33 +200,33 @@ export default function PensionCalculator() {
               </div>
             </div>
             <div className="mb-4">
-              <label className="block font-medium mb-1">State</label>
-              <input type="text" value={state} onChange={e => setState(e.target.value)} className="w-full border border-blue-200 rounded px-3 py-2" />
+              <label className="block font-medium mb-1 text-black">State</label>
+              <input type="text" value={state} onChange={e => setState(e.target.value)} className="w-full border border-blue-200 rounded px-3 py-2 text-black" />
             </div>
             <hr className="my-6" />
             <div className="mb-4 grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block font-medium mb-1">Current Retirement Corpus (₹)</label>
-                <input type="number" value={currentCorpus} min={0} onChange={e => setCurrentCorpus(Number(e.target.value))} className="w-full border border-blue-200 rounded px-3 py-2" />
+                <label className="block font-medium mb-1 text-black">Current Retirement Corpus (₹)</label>
+                <input type="number" value={currentCorpus} min={0} onChange={e => setCurrentCorpus(Number(e.target.value))} className="w-full border border-blue-200 rounded px-3 py-2 text-black" />
               </div>
               <div>
-                <label className="block font-medium mb-1">Monthly Investment (₹)</label>
-                <input type="number" value={monthlyInvestment} min={0} onChange={e => setMonthlyInvestment(Number(e.target.value))} className="w-full border border-blue-200 rounded px-3 py-2" />
+                <label className="block font-medium mb-1 text-black">Monthly Investment (₹)</label>
+                <input type="number" value={monthlyInvestment} min={0} onChange={e => setMonthlyInvestment(Number(e.target.value))} className="w-full border border-blue-200 rounded px-3 py-2 text-black" />
               </div>
             </div>
             <div className="mb-4 grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block font-medium mb-1">Retirement Age</label>
-                <input type="number" value={retirementAge} min={currentAge+1} max={80} onChange={e => setRetirementAge(Number(e.target.value))} className="w-full border border-blue-200 rounded px-3 py-2" />
+                <label className="block font-medium mb-1 text-black">Retirement Age</label>
+                <input type="number" value={retirementAge} min={currentAge+1} max={80} onChange={e => setRetirementAge(Number(e.target.value))} className="w-full border border-blue-200 rounded px-3 py-2 text-black" />
               </div>
               <div>
-                <label className="block font-medium mb-1">Expected Return (% p.a.)</label>
-                <input type="number" value={expectedReturn} min={1} max={20} onChange={e => setExpectedReturn(Number(e.target.value))} className="w-full border border-blue-200 rounded px-3 py-2" />
+                <label className="block font-medium mb-1 text-black">Expected Return (% p.a.)</label>
+                <input type="number" value={expectedReturn} min={1} max={20} onChange={e => setExpectedReturn(Number(e.target.value))} className="w-full border border-blue-200 rounded px-3 py-2 text-black" />
               </div>
             </div>
             {/* Pie Chart */}
             <div className="mt-8">
-              <h3 className="font-bold text-lg mb-2 text-gray-800">Corpus Composition</h3>
+              <h3 className="font-bold text-lg mb-2 text-black">Corpus Composition</h3>
               <div className="w-full h-56">
                 <ResponsiveContainer>
                   <PieChart>
@@ -253,21 +253,21 @@ export default function PensionCalculator() {
           {/* Right: Summary Card */}
           <div className="col-span-1 flex flex-col gap-8">
             <div className="bg-white rounded-xl shadow-lg p-8 border border-blue-100 flex flex-col gap-4 items-center justify-center min-h-[340px]">
-              <h3 className="text-lg font-semibold text-blue-800 mb-2">Retirement Summary</h3>
+              <h3 className="text-lg font-semibold text-black mb-2">Retirement Summary</h3>
               <div className="text-3xl font-bold text-green-600 mb-2">
                 ₹{totalCorpus.toLocaleString(undefined, { maximumFractionDigits: 2 })}
               </div>
-              <div className="text-gray-700 text-sm mb-4">Estimated corpus at age <span className="font-semibold">{retirementAge}</span></div>
+              <div className="text-black text-sm mb-4">Estimated corpus at age <span className="font-semibold">{retirementAge}</span></div>
               <div className="w-full flex flex-col gap-2">
-                <div className="flex justify-between text-base">
+                <div className="flex justify-between text-base text-black">
                   <span>Current Corpus</span>
                   <span className="font-semibold">₹{currentCorpus.toLocaleString()}</span>
                 </div>
-                <div className="flex justify-between text-base">
+                <div className="flex justify-between text-base text-black">
                   <span>Future Investments</span>
                   <span className="font-semibold">₹{futureInvestments.toLocaleString(undefined, { maximumFractionDigits: 2 })}</span>
                 </div>
-                <div className="flex justify-between text-base">
+                <div className="flex justify-between text-base text-black">
                   <span>Returns</span>
                   <span className="font-semibold">₹{(totalCorpus - currentCorpus - futureInvestments).toLocaleString(undefined, { maximumFractionDigits: 2 })}</span>
                 </div>
@@ -318,21 +318,21 @@ export default function PensionCalculator() {
               <table className="min-w-full text-sm border border-blue-100 rounded-xl">
                 <thead className="bg-blue-100">
                   <tr>
-                    <th className="p-2 text-left">Year</th>
-                    <th className="p-2 text-right">Opening Balance</th>
-                    <th className="p-2 text-right">Invested</th>
-                    <th className="p-2 text-right">Interest</th>
-                    <th className="p-2 text-right">Closing Balance</th>
+                    <th className="p-2 text-left text-black">Year</th>
+                    <th className="p-2 text-right text-black">Opening Balance</th>
+                    <th className="p-2 text-right text-black">Invested</th>
+                    <th className="p-2 text-right text-black">Interest</th>
+                    <th className="p-2 text-right text-black">Closing Balance</th>
                   </tr>
                 </thead>
                 <tbody>
                   {breakdown.map((row) => (
                     <tr key={row.year}>
-                      <td className="p-2">{row.year}</td>
-                      <td className="p-2 text-right">₹{row.opening.toLocaleString(undefined, { maximumFractionDigits: 2 })}</td>
-                      <td className="p-2 text-right">₹{row.invested.toLocaleString(undefined, { maximumFractionDigits: 2 })}</td>
-                      <td className="p-2 text-right">₹{row.interest.toLocaleString(undefined, { maximumFractionDigits: 2 })}</td>
-                      <td className="p-2 text-right">₹{row.closing.toLocaleString(undefined, { maximumFractionDigits: 2 })}</td>
+                      <td className="p-2 text-black">{row.year}</td>
+                      <td className="p-2 text-right text-black">₹{row.opening.toLocaleString(undefined, { maximumFractionDigits: 2 })}</td>
+                      <td className="p-2 text-right text-black">₹{row.invested.toLocaleString(undefined, { maximumFractionDigits: 2 })}</td>
+                      <td className="p-2 text-right text-black">₹{row.interest.toLocaleString(undefined, { maximumFractionDigits: 2 })}</td>
+                      <td className="p-2 text-right text-black">₹{row.closing.toLocaleString(undefined, { maximumFractionDigits: 2 })}</td>
                     </tr>
                   ))}
                 </tbody>

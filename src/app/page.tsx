@@ -97,38 +97,23 @@ const calculators: Calculator[] = [
   },
  
 
-  // {
-  //   id: 'rent-vs-buy',
-  //   icon: Home,
-  //   title: 'Rent vs Buy Calculator',
-  //   description: 'Compare the financial benefits of renting versus buying a home',
-  //   link: '/calculators/rent-vs-buy',
-  //   category: 'planning'
-  // },
-  // {
-  //   id: 'credit-card-payoff',
-  //   icon: CreditCard,
-  //   title: 'Credit Card Payoff Calculator',
-  //   description: 'Plan your credit card debt payoff strategy with minimum payments',
-  //   link: '/calculators/credit-card-payoff',
-  //   category: 'loans'
-  // },
-  // {
-  //   id: 'car-affordability',
-  //   icon: Car,
-  //   title: 'Car Affordability Calculator',
-  //   description: 'Determine how much car you can afford based on your budget',
-  //   link: '/calculators/car-affordability',
-  //   category: 'planning'
-  // },
-  // {
-  //   id: 'home-affordability',
-  //   icon: Home,
-  //   title: 'Home Affordability Calculator',
-  //   description: 'Calculate the maximum home price you can afford with your income',
-  //   link: '/calculators/home-affordability',
-  //   category: 'planning'
-  // },
+  {
+    id: 'credit-card-payoff',
+    icon: CreditCard,
+    title: 'Credit Card Payoff Calculator',
+    description: 'Plan your credit card debt payoff strategy with minimum payments',
+    link: '/calculators/credit-card-payoff',
+    category: 'loans'
+  },
+  {
+    id: 'car-affordability',
+    icon: Car,
+    title: 'Affordability Calculator',
+    description: 'Determine how much car you can afford based on your budget',
+    link: '/calculators/car-affordability',
+    category: 'planning'
+  },
+ 
 
   // Investment & Savings Calculators
   {
@@ -203,14 +188,7 @@ const calculators: Calculator[] = [
     link: '/calculators/pension-calculator',
     category: 'planning'
   },
-  // {
-  //   id: 'future-value-inflation',
-  //   icon: TrendingUp,
-  //   title: 'Future Value Calculator',
-  //   description: 'Calculate future cost of expenses considering inflation impact',
-  //   link: '/calculators/future-value-inflation',
-  //   category: 'planning'
-  // },
+  
 
   // Tax Calculators
   {
@@ -247,15 +225,7 @@ const calculators: Calculator[] = [
   },
 
   // Planning & Goal Calculators
-  // {
   
-  //   id: 'goal-planner',
-  //   icon: Target,
-  //   title: 'Goal Planning Calculator',
-  //   description: 'Plan SIP investments for specific financial goals like house, vacation',
-  //   link: '/calculators/goal-planner',
-  //   category: 'planning'
-  // },
   {
     id: 'wedding-budget',
     icon: Heart,

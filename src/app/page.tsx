@@ -98,14 +98,6 @@ const calculators: Calculator[] = [
  
 
   {
-    id: 'rent-vs-buy',
-    icon: Home,
-    title: 'Rent vs Buy Calculator',
-    description: 'Compare the financial benefits of renting versus buying a home',
-    link: '/calculators/rent-vs-buy',
-    category: 'planning'
-  },
-  {
     id: 'credit-card-payoff',
     icon: CreditCard,
     title: 'Credit Card Payoff Calculator',
@@ -203,14 +195,7 @@ const calculators: Calculator[] = [
     link: '/calculators/pension-calculator',
     category: 'planning'
   },
-  {
-    id: 'future-value-inflation',
-    icon: TrendingUp,
-    title: 'Future Value Calculator',
-    description: 'Calculate future cost of expenses considering inflation impact',
-    link: '/calculators/future-value-inflation',
-    category: 'planning'
-  },
+  
 
   // Tax Calculators
   {
@@ -247,14 +232,7 @@ const calculators: Calculator[] = [
   },
 
   // Planning & Goal Calculators
-  {
-    id: 'goal-planner',
-    icon: Target,
-    title: 'Goal Planning Calculator',
-    description: 'Plan SIP investments for specific financial goals like house, vacation',
-    link: '/calculators/goal-planner',
-    category: 'planning'
-  },
+  
   {
     id: 'wedding-budget',
     icon: Heart,

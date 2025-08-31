@@ -94,7 +94,7 @@ export default function PostOfficeSchemesCalculator() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 ">
       {/* Hero Section */}
       <header className="bg-gradient-to-r from-teal-700 via-blue-700 to-teal-600 text-white pt-12 pb-16 px-4 md:px-8 lg:px-16 relative overflow-hidden">
         <div className="absolute top-0 left-0 w-full h-full opacity-10">

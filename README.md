@@ -142,18 +142,6 @@ JSON-based request/response handling.
 
 ---
 
-#  Key Highlights
-
-✔ Backend-driven financial logic
-✔ Database-backed product comparison
-✔ RESTful API architecture
-✔ Real-world taxation implementation
-✔ Scalable and modular design
-✔ Data scraping + structured persistence
-✔ Interactive visualization layer
-
----
-
 
 
 

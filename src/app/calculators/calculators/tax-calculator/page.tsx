@@ -1,5 +1,5 @@
 "use client";
-import IncomeTaxCalculator from "../../components/IncomeTaxCalculator";
+import IncomeTaxCalculator from "../../../components/IncomeTaxCalculator";
 import Head from "next/head";
 export default function IncomeTaxCalculatorPage() {
   return (

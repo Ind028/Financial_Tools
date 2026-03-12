@@ -1,4 +1,4 @@
-import FixedDepositCalculator from "../../components/FixedDepositCalculator";
+import FixedDepositCalculator from "../../../components/FixedDepositCalculator";
 
 export default function FixedDepositCalculatorPage() {
   return (

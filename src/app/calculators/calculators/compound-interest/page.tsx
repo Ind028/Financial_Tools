@@ -1,4 +1,4 @@
-import CompoundInterestCalculator from "../../components/CompoundInterestCalculator";
+import CompoundInterestCalculator from "../../../components/CompoundInterestCalculator";
 
 export default function CompoundInterestPage() {
   return (

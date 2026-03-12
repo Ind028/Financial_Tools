@@ -361,19 +361,19 @@ export default function CapitalGainsCalculator() {
                                 <div className="p-3 bg-white border border-gray-200 rounded-lg shadow-sm">
                                     <div className="font-medium text-sm text-gray-800">Listed Equity Shares</div>
                                     <div className="text-xs text-gray-600 mt-1">
-                    Short Term: ≤ 1 year | Long Term: > 1 year
+                    Short Term: ≤ 1 year | Long Term: {'>'} 1 year
                                     </div>
                                 </div>
                                 <div className="p-3 bg-white border border-gray-200 rounded-lg shadow-sm">
                                     <div className="font-medium text-sm text-gray-800">Equity Mutual Funds</div>
                                     <div className="text-xs text-gray-600 mt-1">
-                    Short Term: ≤ 1 year | Long Term: > 1 year
+                    Short Term: ≤ 1 year | Long Term: {'>'} 1 year
                                     </div>
                                 </div>
                                 <div className="p-3 bg-white border border-gray-200 rounded-lg shadow-sm">
                                     <div className="font-medium text-sm text-gray-800">Real Estate & Other Assets</div>
                                     <div className="text-xs text-gray-600 mt-1">
-                    Short Term: ≤ 2 years | Long Term: > 2 years
+                    Short Term: ≤ 2 years | Long Term: {'>'} 2 years
                                     </div>
                                 </div>
                             </div>

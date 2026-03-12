@@ -72,6 +72,10 @@ export default function StudyAbroadBudgetPlanner() {
       setCustomItems(parsedData.customItems || []);
     }
   }, []);
+  useEffect(() => {
+    console.log("localStorage type:", typeof localStorage);
+    console.log("localStorage value:", localStorage);
+  }, []);
 
   useEffect(() => {
     const dataToSave = {

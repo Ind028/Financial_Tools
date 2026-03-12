@@ -1,4 +1,4 @@
-import RecurringDepositCalculator from "../../components/RecurringDepositCalculator";
+import RecurringDepositCalculator from "../../../components/RecurringDepositCalculator";
 
 export default function RecurringDepositPage() {
   return (

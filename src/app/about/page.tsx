@@ -1,5 +1,5 @@
 'use client';
-
+import { Shield, Heart, Sparkles, TrendingUp } from "lucide-react";
 export default function AboutPage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
@@ -100,33 +100,37 @@ export default function AboutPage() {
               <h2 className="text-3xl font-bold text-gray-800">Our Values</h2>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {[
-                { 
-                  title: "Transparency", 
-                  desc: "We believe in clear, unbiased information",
-                },
-                { 
-                  title: "Trust", 
-                  desc: "Your data and financial choices are safe with us",
-                },
-                { 
-                  title: "Simplicity", 
-                  desc: "Finance shouldn't be complicated. We make it easy",
-                },
-                { 
-                  title: "Continuous Improvement", 
-                  desc: "We're always learning and evolving to serve you better",
-                }
-              ].map((value, index) => (
-                <div 
-                  key={index} 
-                  className="bg-gradient-to-br from-blue-50 to-teal-50 rounded-xl p-6 border border-blue-200 hover:shadow-md transition-shadow"
-                >
-                  <div className="text-3xl mb-3">{value.icon}</div>
-                  <h3 className="font-bold text-xl text-gray-800 mb-2">{value.title}</h3>
-                  <p className="text-gray-700">{value.desc}</p>
-                </div>
-              ))}
+            {[
+  {
+    title: "Transparency",
+    desc: "We believe in clear, unbiased information",
+    icon: <Shield className="text-blue-600" />,
+  },
+  {
+    title: "Trust",
+    desc: "Your data and financial choices are safe with us",
+    icon: <Heart className="text-blue-600" />,
+  },
+  {
+    title: "Simplicity",
+    desc: "Finance shouldn't be complicated. We make it easy",
+    icon: <Sparkles className="text-blue-600" />,
+  },
+  {
+    title: "Continuous Improvement",
+    desc: "We're always learning and evolving to serve you better",
+    icon: <TrendingUp className="text-blue-600" />,
+  }
+].map((value, index) => (
+  <div
+    key={index}
+    className="bg-gradient-to-br from-blue-50 to-teal-50 rounded-xl p-6 border border-blue-200 hover:shadow-md transition-shadow"
+  >
+    <div className="text-3xl mb-3">{value.icon}</div>
+    <h3 className="font-bold text-xl text-gray-800 mb-2">{value.title}</h3>
+    <p className="text-gray-700">{value.desc}</p>
+  </div>
+))}
             </div>
           </section>
         </div>

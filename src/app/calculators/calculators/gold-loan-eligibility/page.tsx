@@ -1,4 +1,4 @@
-import GoldLoanCalculator from "../../components/GoldLoanCalculator";
+import GoldLoanCalculator from "../../../components/GoldLoanCalculator";
 
 export default function GoldLoanEmiPage() {
   return (

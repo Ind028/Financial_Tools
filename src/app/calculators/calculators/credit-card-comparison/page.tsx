@@ -1,4 +1,4 @@
-import CreditCardComparison from "../../components/CreditCardComparison";
+import CreditCardComparison from "../../../components/CreditCardComparison";
 
 export default function CreditCardComparisonPage() {
   return (

@@ -1,4 +1,4 @@
-import RetirementPlannerCalculator from "../../components/RetirementPlannerCalculator";
+import RetirementPlannerCalculator from "../../../components/RetirementPlannerCalculator";
 
 export default function RetirementPlannerPage() {
   return (

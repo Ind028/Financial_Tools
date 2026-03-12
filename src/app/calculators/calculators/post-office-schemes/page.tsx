@@ -1,5 +1,5 @@
 "use client";
-import PostOfficeSchemesCalculator from "../../components/PostOfficeSchemesCalculator";
+import PostOfficeSchemesCalculator from "../../../components/components/StudyAbroadBudgetPlanner";
 
 export default function Page() {
   return <PostOfficeSchemesCalculator />;

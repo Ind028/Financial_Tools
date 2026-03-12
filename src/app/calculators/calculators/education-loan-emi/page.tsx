@@ -1,6 +1,6 @@
 "use client";
 
-import EducationLoanEMI from "../../components/EducationLoanEMI";
+import EducationLoanEMI from "../../../components/EducationLoanEMI";
 
 export default function EducationLoanEMIPage() {
   return (
